@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>rokey_p2_robot</name>
+  <version>0.1.0</version>
+  <description>Doosan M0609 control node: command, result, snapshot, emergency stop.</description>
+  <maintainer email="l.jaebeom@gmail.com">ROKEY B2</maintainer>
+  <license>TODO</license>
+
+  <depend>rcl_interfaces</depend>
+  <depend>rclpy</depend>
+  <depend>tf2_ros</depend>
+  <depend>sensor_msgs</depend>
+  <depend>std_srvs</depend>
+  <depend>rokey_p2_interfaces</depend>
+
+  <test_depend>ament_flake8</test_depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>

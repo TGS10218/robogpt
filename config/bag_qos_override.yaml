@@ -1,0 +1,44 @@
+# bag 녹화·재생 공용 QoS 오버라이드 — 이 파일이 정본입니다.
+#
+# 왜 best_effort인가: 재생을 가장 엄격한 조건으로 두기 위해서입니다.
+# 값 변경은 ADR. 이 파일이 지금 쓰는 값은 best_effort 입니다.
+#
+# 2026-09-03 실기 채집 실측 — 실기 D435i는 이미지 토픽을 RELIABLE로 발행한다.
+# `config/camera/d435i.yaml`(1280x720x30, align_depth) 그대로 띄운 결과:
+#
+#   $ ros2 topic info -v /camera/camera/color/image_raw
+#   Node name: camera
+#   Endpoint type: PUBLISHER
+#     Reliability: RELIABLE
+#     History (Depth): KEEP_LAST (1)
+#     Durability: VOLATILE
+#
+# 근거: inbox/주제/마스터PC-작업기록/2026-09-03_2049_도구-bag-채집과-크기-임계-규명.md
+# 이 파일은 한때 "실기 D435i가 BEST_EFFORT로 발행한다"고 적혀 있었는데 사실이 아니다.
+#
+# 그래도 best_effort를 정본으로 둡니다. BEST_EFFORT 발행자는 BEST_EFFORT
+# 구독자하고만 매칭되므로 **실기보다 엄격**합니다 — RELIABLE로 구독하는
+# 컴포넌트를 재생 단계에서 걸러냅니다. 실기(RELIABLE 발행)는 어느 구독자든
+# 받아 주므로, 여기서 통과하면 실기에서도 통과합니다. 거짓 통과는 없고
+# 거짓 경보만 가능합니다.
+#
+# 녹화: 이 발행자가 RELIABLE이면 `ros2 bag record` 기본 RELIABLE 구독은
+# 오버라이드 없이도 매칭된다. 오버라이드가 불필요하다는 뜻은 아니다 —
+# BEST_EFFORT로 발행하는 구성에서는 매칭 실패로 조용히 0건이 녹음된다.
+# RELIABLE 제공 ≥ BEST_EFFORT 요청이라 오버라이드를 켠 녹화도 유효하다.
+#
+# 재생 시 `image_transport republish` 기본 구독은 RELIABLE이라, best_effort
+# 재생에서는 구독 쪽 오버라이드가 필요하다:
+#   -p "qos_overrides./camera/camera/color/image_raw.subscription.reliability:=best_effort"
+#
+# 절차: docs/operations/phase1-5-runbook.md(녹화), phase2-gate.md(재생)
+/camera/camera/color/image_raw:
+  history: keep_last
+  depth: 10
+  reliability: best_effort
+  durability: volatile
+/camera/camera/aligned_depth_to_color/image_raw:
+  history: keep_last
+  depth: 10
+  reliability: best_effort
+  durability: volatile

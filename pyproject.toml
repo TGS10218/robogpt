@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rokey-p2"
+version = "0.1.0"
+description = "Provider-neutral Vision and LLM pipeline foundation for ROKEY P2"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+  "fastapi==0.115.6",
+  "pydantic>=2.10,<3",
+  "uvicorn[standard]==0.34.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "httpx==0.28.1",
+  "pytest>=8.3,<9",
+  "ruff>=0.9,<1",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# 교육장 PC는 .bashrc가 ROS Jazzy를 source하므로 PYTHONPATH에 /opt/ros/jazzy가 끼어들고,
+# pytest가 거기 있는 ROS의 pytest11 플러그인을 autoload한다 (launch_testing → lark 부재로
+# 수집 실패). 이 venv는 ROS-free(include-system-site-packages=false)이고 테스트도 rclpy를
+# 쓰지 않으므로 두 플러그인만 이름으로 차단한다. 플러그인이 없는 CI에서는 no-op이다(검증됨).
+addopts = "-q -p no:launch_testing -p no:launch_ros"
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+extend-exclude = ["docs/reference"]
+
+[tool.ruff.lint]
+select = ["B", "E4", "E7", "E9", "F", "I", "UP"]

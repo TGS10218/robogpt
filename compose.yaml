@@ -1,0 +1,271 @@
+# ROKEY P2 compose 골격 — docs/architecture/web-ros.md §3 실물화 (Phase 0).
+#
+# 핵심: config/cyclonedds/cyclonedds.xml 이 lo(loopback) 고정 멀티캐스트이므로
+# compose 기본 bridge 네트워크에서는 DDS discovery가 성립하지 않는다.
+# → ROS가 도는 모든 서비스는 network_mode: host (ports: 무시됨 — 곧 호스트 포트).
+#
+# 주의: YAML anchor merge는 리스트를 병합하지 않는다 — volumes를 재정의하는 서비스는
+# cyclonedds 마운트를 반드시 다시 기재할 것.
+#
+# 기동은 scripts/compose-up.sh wrapper로만 한다. (--profile real) XOR
+# (ROKEY_COMPOSITION=main_ros) 가드는 Compose가 활성 profile을 컨테이너 env에
+# 주입하지 않으므로 wrapper에서만 가능하다.
+#
+# 이 파일은 scripts/ci/check_architecture_invariants.py 의 stdlib YAML 부분 파서도
+# 읽는다: 탭 금지, 값 안 '#' 금지, 블록 스칼라('|', '>') 금지를 지킬 것.
+
+x-ros-common: &ros-common
+  network_mode: host
+  restart: unless-stopped
+  depends_on:
+    dds-check:
+      condition: service_completed_successfully
+  environment: &ros-env
+    RMW_IMPLEMENTATION: rmw_cyclonedds_cpp
+    ROS_DOMAIN_ID: ${ROS_DOMAIN_ID:?set team-unique domain id in .env}
+    # 두 번째 자물쇠 — xml 부재/오설정 시 전 NIC fail-open 차단 (§4-2)
+    ROS_AUTOMATIC_DISCOVERY_RANGE: LOCALHOST
+    CYCLONEDDS_URI: file:///etc/cyclonedds/cyclonedds.xml
+    PYTHONUNBUFFERED: "1"
+  volumes:
+    - ./config/cyclonedds/cyclonedds.xml:/etc/cyclonedds/cyclonedds.xml:ro
+  # 각 이미지 진입점(docker/ros-entrypoint.sh)이 xml 부재 시 exit 3 (fail-closed)
+
+services:
+  # one-shot 검사 전용 — privileged로 커널을 바꾸는 서비스는 두지 않는다 (§2-1).
+  # sysctl 상향은 scripts/host-setup.sh 전용이고, 여기서는 미달이면 기동을 거부만 한다.
+  dds-check:
+    image: busybox:1.36
+    network_mode: host
+    command: sh -c "[ $$(sysctl -n net.core.rmem_max) -ge 67108864 ] || { echo 'run scripts/host-setup.sh first (rmem_max under 64MB)'; exit 1; }"
+    restart: "no"
+
+  camera:
+    <<: *ros-common
+    # 기본 기동(집, /dev/video-rs-* 없음)에서는 뜨지 않음. --profile camera 는
+    # 카메라만, --profile real 은 카메라와 robot-driver 를 함께 켠다.
+    # XOR 가드(--profile real ↔ main_ros)는 바꾸지 않는다. 장치 존재 여부를
+    # wrapper 가 추측해 profile 을 켜는 fallback 은 두지 않는다.
+    profiles: ["camera", "real"]
+    build: { context: ., dockerfile: docker/camera.Dockerfile }
+    # D435i는 /dev/video* 5~6개 + /dev/media* 를 연다. /dev 전체 마운트는 금지(타 USB
+    # 장치까지 reset 가능) — host-setup.sh의 udev rule이 만든 RealSense 심링크만 바인딩.
+    # 실제 노드 목록은 Phase 4a에서 v4l2-ctl 기반 스크립트로 채운다.
+    devices:
+      - /dev/video-rs-color:/dev/video-rs-color
+      - /dev/video-rs-depth:/dev/video-rs-depth
+    volumes:
+      - ./config/cyclonedds/cyclonedds.xml:/etc/cyclonedds/cyclonedds.xml:ro
+      - ./config/camera/d435i.yaml:/etc/rokey/d435i.yaml:ro
+    command: ros2 run realsense2_camera realsense2_camera_node --ros-args --params-file /etc/rokey/d435i.yaml
+    # "노드 생존"이 아니라 "프레임 흐름"을 검사 — docker/frame_health.py 가 이미지의
+    # /opt/rokey/frame_health.py. 최신 stamp 나이만 본다. 워치독·재시작 없음.
+    healthcheck:
+      test: ["CMD", "python3", "/opt/rokey/frame_health.py", "--topic", "/camera/camera/color/image_raw", "--max-age", "3"]
+      interval: 15s
+
+  vision:
+    <<: *ros-common
+    # RuntimeLifecycle 이 socket-proxy 로 inspect/stop 하는 이름 = main_ros.MANAGED_WORKER("vision").
+    # compose 기본 이름 <project>-vision-1 이면 GET /containers/vision/json 이 404 라
+    # 안전 정지가 estop 뒤 409 unmanaged_worker 로 끝난다 — 이름을 서비스명으로 고정한다.
+    container_name: vision
+    build: { context: ., dockerfile: docker/vision.Dockerfile }
+    gpus: all
+    shm_size: 1g
+    environment:
+      <<: *ros-env
+      NVIDIA_VISIBLE_DEVICES: "0"
+      # 클릭 PLAN 이 최신 RGB-D 1장을 동결하고 그 위에서 계획한다(snap-solve).
+      # compose 는 .env 를 컨테이너에 자동 전달하지 않으므로 여기서 이름을 적어야
+      # 노드의 _env_flag 가 읽는다. 이름이 없던 동안 켤 수단은 `ros2 param set`
+      # 뿐이었고, 스택을 재기동할 때마다 조용히 폴백으로 돌아갔다 — 09-10 에
+      # 클릭 파지가 종일 3 s 히스토리 창에 걸린 원인이 이것이다.
+      # 기본을 1 로 둔다: 폴백은 클릭과 「잡기 시작」사이의 사람 지연을 후보 0개로
+      # 보고하고, 그 0개가 런타임을 잠근다. 끄려면 .env 에서 빈 값 또는 0 으로 덮는다.
+      ROKEY_SNAP_SOLVE: ${ROKEY_SNAP_SOLVE:-1}
+    volumes:
+      - ./config/cyclonedds/cyclonedds.xml:/etc/cyclonedds/cyclonedds.xml:ro
+      # 가중치는 named volume — 버전은 models/MANIFEST.md + TraceContext로 추적
+      - models:/models
+    command: ros2 run rokey_p2_vision detection_node --ros-args --params-file /opt/rokey_ws/config/default.yaml
+    # ProcessSupervisor 관리 대상 표시 — 서버는 이 라벨이 있는 worker만 자동 종료한다
+    labels: [ "rokey.managed=true" ]
+
+  # Click/dialog motion stages. Host `ros2 run` is the same node; this service is
+  # that command under compose. Not MANAGED_WORKER — estop still stops `vision`.
+  task-worker:
+    <<: *ros-common
+    build: { context: ., dockerfile: docker/task.Dockerfile }
+    volumes:
+      - ./config/cyclonedds/cyclonedds.xml:/etc/cyclonedds/cyclonedds.xml:ro
+      - ./config/calibration/handeye_gripper2camera.yaml:/opt/rokey/config/calibration/handeye_gripper2camera.yaml:ro
+      # 놓기 좌표는 web-api 와 같은 오버레이에서 읽는다(place_config.py). 요청마다 다시 읽는다.
+      - ./config/local:/opt/rokey/config/local:ro
+    command: ros2 run rokey_p2_task pick_and_place_worker --ros-args -p handeye_yaml:=/opt/rokey/config/calibration/handeye_gripper2camera.yaml -p pnp_yaml:=/opt/rokey/config/local/pick_and_place.local.yaml
+
+  robot-driver:
+    <<: *ros-common
+    # GET/POST /api/bringup 이 socket-proxy 로 이 이름을 inspect/start/stop 한다.
+    container_name: robot-driver
+    # 집(fake) 기동에서는 아예 뜨지 않음 — 교육장에서만 --profile real (§8 운영 규칙)
+    profiles: ["real"]
+    build: { context: ., dockerfile: docker/robot.Dockerfile }
+    environment:
+      <<: *ros-env
+      # ':?'는 여기 못 쓴다 — compose는 profile 제외 전에 파일 전체를 보간하므로
+      # fake(집) 기동까지 막는다(검증됨). 빈 IP 거부는 ros-entrypoint.sh가 컨테이너
+      # 기동 시점에 수행한다(fail-closed 유지).
+      ROBOT_IP: ${ROBOT_IP:-}
+    volumes:
+      - ./config/cyclonedds/cyclonedds.xml:/etc/cyclonedds/cyclonedds.xml:ro
+    command: ros2 launch m0609_rg2_bringup bringup.launch.py mode:=${ROBOT_MODE:-virtual} host:=${ROBOT_IP:-} port:=${ROBOT_PORT:-12345}
+
+  # 제어 평면 — 유일한 쓰기 경로. depends_on robot-driver 금지:
+  # 드라이버 부재는 RobotSnapshot link=DISCONNECTED → 503으로 관측한다.
+  web-api:
+    <<: *ros-common
+    build: { context: ., dockerfile: docker/api.Dockerfile }
+    # SIGTERM 시 lifespan에서 estop만 시도 (ADR 0002 — 종단 예산 30s)
+    stop_grace_period: 30s
+    environment:
+      <<: *ros-env
+      ROKEY_OPERATOR_AUTH_ENABLED: "1"
+      ROKEY_OPERATOR_TOKEN: ${ROKEY_OPERATOR_TOKEN:?set in .env, never commit}
+      ROKEY_VIEW_TOKEN: ${ROKEY_VIEW_TOKEN:?set in .env}
+      STREAM_COOKIE_SECRET: ${STREAM_COOKIE_SECRET:?set in .env}
+      # CORS allow_origins 명시 목록 (와일드카드 금지)
+      FRONTEND_ORIGIN: http://localhost:3000
+      # socket-proxy 경유 (docker.sock 직접 마운트 금지)
+      DOCKER_HOST: tcp://127.0.0.1:2375
+      # 승인 큐·규칙 저장소 — 표준 라이브러리 sqlite3 + WAL, named volume `data` (§9-3)
+      ROKEY_DB_PATH: /data/rokey_p2.db
+      # 스트림 쿠키 Secure 속성 — TLS 종단 뒤 기본 1, 평문 http 로컬 검증에서만 0 (§8.7-4)
+      STREAM_COOKIE_SECURE: ${STREAM_COOKIE_SECURE:-1}
+      # main_ros 전용 명령 결과 대기 상한(초). compose 는 .env 를 컨테이너에 자동 전달하지
+      # 않으므로 여기서 넘긴다. 기본값을 두지 않는다(ADR 0002) — 비어 있으면 main_ros 가
+      # 기동을 거부하고, main(fake)은 읽지 않는다.
+      ROKEY_MOTION_RESULT_TIMEOUT_SECONDS: ${ROKEY_MOTION_RESULT_TIMEOUT_SECONDS:-}
+      # 로봇 관측 캐시가 아무것도 못 받고 버틸 수 있는 시간(초). 넘기면 link 가
+      # stale 이 되고 두 게이트가 명령을 거절한다. 09-08 에 이 값이 없어서 캐시가
+      # 8분 동안 connected 를 답했다 — 노드가 재기동해 revision 이 되감겼고 그
+      # 뒤 스냅샷이 전부 거절됐는데, 화면에는 살아 있는 로봇으로 보였다.
+      # 기본값 없음 — 비어 있으면 main_ros 가 기동을 거부한다.
+      ROKEY_SNAPSHOT_STALE_AFTER_SECONDS: ${ROKEY_SNAPSHOT_STALE_AFTER_SECONDS:-}
+      # 웹에서 클릭한 detection_id 가 POST 로 돌아올 때까지 유효한 시간(초).
+      # 이것이 없으면 DetectionRegistry 가 아예 만들어지지 않아 클릭→집기 경로가
+      # 없다 — 09-08 에 컨테이너 env 에 이 이름이 없어서 그랬다. 값은 이 배치에서
+      # 재는 것이지 여기서 정하는 것이 아니다(main_ros 주석). 기본값 없음 —
+      # 비어 있으면 레지스트리 없이 기동하고 클릭 경로만 거절한다(fail-closed).
+      ROKEY_DETECTION_TTL_SECONDS: ${ROKEY_DETECTION_TTL_SECONDS:-}
+      # Snap & Solve. vision 과 같은 플래그 — PLAN max_age 를 클릭 창으로
+      # 넓히지 않는다. compose 가 안 넘기면 .env 의 1 도 빈 값이다.
+      ROKEY_SNAP_SOLVE: ${ROKEY_SNAP_SOLVE:-1}
+      ROKEY_DIALOG_STORE: /data/dialog-conversations.json
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_CHAT_MODEL: ${OPENAI_CHAT_MODEL:-gpt-4o}
+    volumes:
+      # anchor merge는 리스트를 병합하지 않으므로 cyclonedds 마운트를 다시 기재한다
+      - ./config/cyclonedds/cyclonedds.xml:/etc/cyclonedds/cyclonedds.xml:ro
+      # 클릭 파지 설정. 이미지에도 굽지만 마운트가 호스트 수정을 재빌드 없이 반영한다.
+      # 실측 숫자(speed/accel/force)는 Git에 넣지 않고 `config/local/pick_and_place.local.yaml`
+      # 에 둔다 — 로더가 그 파일이 있으면 그걸 읽는다.
+      - ./config/pick_and_place.yaml:/opt/rokey/config/pick_and_place.yaml:ro
+      - ./config/local:/opt/rokey/config/local:ro
+      # 승인 이력은 여기 남는다 — `compose down -v`는 승인 이력을 지운다 (§9-3 운영 규칙)
+      - data:/data
+    # composition root 이원화: 기본 main(fake) — main_ros는 .env로 명시할 때만.
+    # LAN 직접 노출 금지 + workers 1 (rclpy context는 프로세스당 1개).
+    # STREAM_BIND 와 같은 이유로 loopback 이 아니다: 이 서비스는 network_mode: host 라
+    # 0.0.0.0 은 교육장 공유 LAN 까지 열리고, 127.0.0.1 은 frontend(bridge)가
+    # host.docker.internal 로 프록시할 때 닿지 않는다. docker0 게이트웨이에만 붙인다.
+    # 데몬이 bip 를 다르게 잡은 기계는 .env 의 API_BIND_HOST 로 덮어쓴다.
+    command: uvicorn rokey_p2.api.${ROKEY_COMPOSITION:-main}:app --host ${API_BIND_HOST:-172.17.0.1} --port 8000 --workers 1
+    healthcheck:
+      # 바인드 주소와 같아야 한다 — loopback 으로 두면 컨테이너가 영원히 unhealthy 다.
+      test: ["CMD", "python3", "-c", "import urllib.request as u; u.urlopen('http://${API_BIND_HOST:-172.17.0.1}:8000/api/health')"]
+      interval: 15s
+
+  # one-way relay: 제어 도메인 구독 → 관측 도메인 발행 (이미지 한정, 서비스 클라이언트 없음)
+  stream-relay:
+    <<: *ros-common
+    build: { context: ., dockerfile: docker/stream.Dockerfile }
+    environment:
+      <<: *ros-env
+      OBSERVE_DOMAIN_OFFSET: ${OBSERVE_DOMAIN_OFFSET:-100}
+    volumes:
+      - ./config/cyclonedds/cyclonedds.xml:/etc/cyclonedds/cyclonedds.xml:ro
+      # 토픽 allowlist 단일 소스 (파일만, 런타임 변경 불가)
+      - ./config/stream_topics.yaml:/etc/rokey/stream_topics.yaml:ro
+    # 같은 이미지를 쓰는 두 서비스는 역할별 command 명시가 필수 (service name은
+    # 컨테이너에 실행 역할로 전달되지 않음)
+    command: ["python3", "-m", "rokey_p2_stream.relay"]
+
+  # 관측 평면 — 관측 도메인(+100)에만 합류: 제어 도메인의 로봇 서비스를 discovery조차
+  # 못 함. services/stream_gateway 의 AST 검사는 보조 린트일 뿐이다 (§6).
+  stream-gateway:
+    <<: *ros-common
+    build: { context: ., dockerfile: docker/stream.Dockerfile }
+    environment:
+      RMW_IMPLEMENTATION: rmw_cyclonedds_cpp
+      # compose는 산술 불가 — entrypoint가 ROS_DOMAIN_ID=BASE+OFFSET 으로 재export 후 실행
+      ROS_DOMAIN_BASE: ${ROS_DOMAIN_ID:?set team-unique domain id in .env}
+      OBSERVE_DOMAIN_OFFSET: ${OBSERVE_DOMAIN_OFFSET:-100}
+      ROS_AUTOMATIC_DISCOVERY_RANGE: LOCALHOST
+      CYCLONEDDS_URI: file:///etc/cyclonedds/cyclonedds.xml
+      STREAM_COOKIE_SECRET: ${STREAM_COOKIE_SECRET:?set in .env}
+      # LAN 직접 노출 금지 — 접근은 frontend same-origin 프록시로만.
+      # 이 서비스는 network_mode: host 라 0.0.0.0 은 교육장 공유 LAN 까지 연다.
+      # 반대로 127.0.0.1 은 frontend(bridge)가 host.docker.internal 로 프록시할 때
+      # 닿지 않는다 — 그 이름은 호스트 루프백이 아니라 브리지 게이트웨이로 풀린다.
+      # docker0 게이트웨이 주소에만 붙여 둘을 모두 만족시킨다. 데몬이 bip 나
+      # --host-gateway-ip 를 다르게 잡은 기계는 .env 로 덮어쓴다.
+      STREAM_BIND: "${STREAM_BIND:-172.17.0.1:8081}"
+      PYTHONUNBUFFERED: "1"
+    volumes:
+      - ./config/cyclonedds/cyclonedds.xml:/etc/cyclonedds/cyclonedds.xml:ro
+      # 릴레이와 같은 파일을 읽는다 — 릴레이는 무엇을 건널지, 게이트웨이는 무엇을
+      # 서빙할지 정하는 데 쓴다. 없으면 게이트웨이가 기동 즉시 죽는다.
+      - ./config/stream_topics.yaml:/etc/rokey/stream_topics.yaml:ro
+    command: ["python3", "-m", "rokey_p2_stream.gateway"]
+
+  # ProcessSupervisor 최소 권한 — host 네트워크 금지 (§2-1). tecnativa env ACL은
+  # inspect GET + stop POST만을 표현하지 못해 repo 소유 HAProxy 설정으로 대체한다.
+  docker-socket-proxy:
+    # 3-alpine 태그는 Docker Hub에 없다(검증됨) — 존재하는 마이너 버전으로 고정
+    image: haproxy:3.2-alpine
+    # haproxy 공식 alpine 이미지는 비root(haproxy 유저)로 실행되어 root:docker 660
+    # docker.sock에 connect할 수 없다(검증됨). 이 컨테이너가 소켓 접근 권한의 경계
+    # 그 자체이므로 root로 실행한다 — 외부 노출은 위 화이트리스트와 loopback 바인드가 막는다.
+    user: root
+    networks: [ supervisor ]
+    # loopback만 — LAN에서 2375는 거부되어야 함
+    ports: [ "127.0.0.1:2375:2375" ]
+    volumes:
+      - ./docker/socket-proxy/haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+
+  # DDS 불필요 — 유일한 bridge + ports 서비스
+  frontend:
+    build:
+      context: .
+      dockerfile: docker/frontend.Dockerfile
+      args:
+        FRONTEND_BUILD_ID: ${FRONTEND_BUILD_ID:-unknown}
+    # 0.0.0.0 공개 금지 — 교육장 공유 LAN에도 열린다. 원격은 tailscale serve (§8.7)
+    ports: ["127.0.0.1:3000:3000"]
+    # 컨테이너 내부 바인드 (§8.7-5) — 호스트 노출 범위는 위 ports가 결정.
+    # 블록 스타일 유지: CI 부분 파서는 flow 컬렉션을 문자열로 읽어 environment가 비가시가 된다.
+    environment:
+      HOSTNAME: 0.0.0.0
+      PORT: 3000
+    # bridge 컨테이너에서 localhost는 자기 자신 — rewrites 대상은 host.docker.internal
+    extra_hosts: [ "host.docker.internal:host-gateway" ]
+    restart: unless-stopped
+
+networks:
+  supervisor: {}
+
+volumes:
+  models:
+  data:

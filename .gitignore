@@ -1,0 +1,102 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+
+data/
+artifacts/
+runs/
+models/*
+!models/MANIFEST.md
+*.db
+*.sqlite*
+*.pt
+*.pth
+*.onnx
+*.safetensors
+*.engine
+*.torchscript
+*.tflite
+*.mp4
+*.mov
+*.avi
+*.wav
+
+# 학습·검사 산출 부산물. 저장소에는 manifest(sha256)만 남긴다.
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.log
+
+# 레거시 컨테이너 감사 덤프 셋 중 이 파일만 `main` 밖이다 — `docker/legacy-apt.txt`
+# 와 `docker/legacy-inspect.json` 은 추적한다. 원본은 `origin/work/hhj` `1761193`
+# 에만 있고 머지된 적이 없다(CLAUDE.md). 마스터 PC 작업트리는 `main` 고정이라
+# 스테이징된 채 남으면 39,990줄이 기록 커밋에 딸려 들어간다. 일부러 넣을 때만
+# `git add -f`.
+docker/legacy-diff.txt
+
+# ---------- inbox: team-shared documents ----------
+# Only reviewable document and image formats are tracked. Office files, archives,
+# cloned repositories, and other binaries stay ignored; export them to PDF or text.
+inbox/**
+!inbox/**/
+!inbox/**/*.md
+!inbox/**/*.txt
+!inbox/**/*.pdf
+!inbox/**/*.csv
+!inbox/**/*.png
+!inbox/**/*.jpg
+!inbox/**/*.jpeg
+!inbox/**/*.gif
+!inbox/**/*.svg
+!inbox/**/.gitkeep
+# Prevent colcon from treating accidentally copied ROS packages as build targets.
+!inbox/COLCON_IGNORE
+
+# ---------- docs/reference: local-only study/reference materials ----------
+# Tutorial packages, sample code, and course materials dropped here for AI review
+# stay out of version control. Only the README explaining this policy is tracked.
+docs/reference/**
+!docs/reference/README.md
+# Each reference subdirectory may carry one consolidated README (merged notes).
+!docs/reference/*/
+!docs/reference/*/README.md
+
+# Site-specific calibration, robot addresses, and network overlays.
+# Shared, sanitized calibration YAML may still live under config/calibration/.
+config/local/**
+!config/local/README.md
+*.local.yaml
+*.local.json
+
+.DS_Store
+.idea/
+.vscode/
+
+# Node / Next.js (docs/architecture/web-ros.md §5)
+web/frontend/node_modules/
+web/frontend/.next/
+web/frontend/out/
+
+# Claude Code 로컬 worktree·설정 (수백 MB, 공유 대상 아님)
+.claude/
+
+# rosbag2 원본. 신원은 tests/fixtures/README.md sha256, 파일은 마스터 PC ~/rokey_bags/.
+*.mcap
+
+# 데이터셋·가중치 파일 자체는 저장소에 넣지 않는다(정책, AGENTS.md 「데이터와 보안」). sha256 만 MANIFEST 에.
+# 09-05 14:42 에 inbox/개인/박성은/data_test_0905.zip(24.7 MB)이 main 에 직접 올라와 #(제거 PR)로 뺐다.
+# 원본은 마스터 PC ~/datasets/ 와 Roboflow. 일부러 넣을 때만 git add -f.
+inbox/**/*.zip

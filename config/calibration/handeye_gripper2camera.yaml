@@ -1,0 +1,33 @@
+# Hand-eye 캘리브레이션 결과 — Phase 1.5 실측.
+#
+# 이 값은 운영 자산이다. 더미 행렬로 덮지 않는다 (AGENTS.md).
+#
+# 라이브 변환: `pick_and_place_worker` 가 `get_current_posx`(스냅샷
+# `tcp_mm_deg`) 와 이 행렬을 곱한다. YAML `gripper` 는 두산 TCP 이다.
+# `/tf` 의 `tool0` 은 플랜지라서, 이 값과 TF 조회를 같이 곱하면 240 mm 가
+# 두 번 들어간다 (큐 53). `/tf` 위에 합성하지 않는다.
+#
+# 카메라 프로파일이 바뀌면 이 결과는 무효다 — config/camera/d435i.yaml 변경 금지.
+# 원시 .npy는 커밋하지 않는다. 아래 sha256과 보관 위치로만 추적한다.
+handeye:
+  frames: gripper->camera
+  mount: eye-in-hand
+  units:
+    translation: millimeter
+    rotation: rotation_matrix
+  transform:
+    matrix_4x4:
+      - [-0.999902522,  0.011656584,  0.007685725,  32.429811751]
+      - [-0.011566935, -0.999865728,  0.011607423,  77.169499275]
+      - [ 0.007819996,  0.011517391,  0.999903094, -212.829098763]
+      - [ 0.000000000,  0.000000000,  0.000000000,  1.000000000]
+  provenance:
+    captured_at: 2026-09-02T10:53:43Z
+    samples: 20
+    residual_mm: unrecorded
+    source_npy_sha256: cb56138385f658df9689a8b2360b659780e83f162de155cd9a73a91a324f3d43
+    source_npy_name: T_gripper2camera.npy
+    source_npy_location: ~/rokey_calib/T_gripper2camera.npy
+  camera_profile:
+    color_profile: "1280x720x30"
+    depth_profile: "848x480x30"

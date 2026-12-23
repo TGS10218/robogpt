@@ -1,0 +1,26 @@
+# 재학습용 데이터 구성 — 2026-09-03 21:55 (dataset_merged 반영)
+#
+# train/val : Roboflow p2b2_add v1 (dataset_merged)
+#   기존 p2b2_final v1 대비 이미지 1512 → 3225, 다중 객체 이미지 0 → 307장,
+#   해상도가 720x1280 세로에서 1280x720 가로(D435i 와 동일)로 바뀌었다.
+#   물체 크기 중앙값 522px → 323px 로 배포 시야(399px)에 가까워졌다.
+#   기존 p2b2_final v1 은 전부 "한 장에 도구 하나, 크게" 라 작은 물체를
+#   본 적이 없었다 — 그것이 검출 실패의 원인이었다.
+#
+# test : 실기 D435i 교육장 작업대 시야 4장(wide_val). 이것이 판정 숫자다.
+#   train/val 과 중복 없음을 확인했다(최대 유사도 0.50).
+#   라벨은 scripts/train/label_from_color.py 로 생성했다.
+#   출처 bag 과 ROS stamp 는 inbox/주제/마스터PC-작업기록/2026-09-03_2049 참조.
+#
+# 대상은 **플라스틱 토이 공구**다. names 는 학습 계약이지 교육장 물체가
+# 철제 공구라는 뜻이 아니다.
+#
+# **wide_val 을 train 에 넣지 말 것.** 배포 시야 성능을 잴 유일한 수단이다.
+path: /yolo_train
+train: dataset_merged/train/images
+val: dataset_merged/valid/images
+test: wide_val/images
+
+nc: 7
+# 순서가 계약이다 — models/MANIFEST.md 와 동일해야 한다
+names: ['bolt', 'hammer', 'monkeyspanner', 'nail', 'pliers', 'screwdriver', 'wrench']

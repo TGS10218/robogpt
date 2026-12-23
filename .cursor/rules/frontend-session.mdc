@@ -1,0 +1,15 @@
+---
+description: 프론트엔드 폴더를 고칠 때 백엔드·공유 규격·패키지 매니페스트를 건드리지 않는다.
+globs: web/frontend/**/*
+alwaysApply: false
+---
+
+# Frontend scope lockdown
+
+이 파일을 고치는 작업은 **프론트엔드 세션**이다.
+
+허용: `web/frontend/`
+
+금지: `src/`, `tests/`, `services/`, `shared/`(규격 변경은 아키텍트 PR), `package.json`, `package-lock.json`, `tsconfig.json`, `pyproject.toml`
+
+규격: `shared/types.ts` 의 DTO 로 UI 와 fetch 바디를 맞춘다. 실제 API 가 503·미연결이면 `shared/types.ts` 와 같은 모양의 **Mock** 으로 렌더링하고, 없는 필드를 화면에 지어내지 않는다.

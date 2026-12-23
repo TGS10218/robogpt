@@ -1,0 +1,214 @@
+# Shared node parameters. Values marked TODO are placeholders until the team
+# fixes the project task; nodes stay inert (publish nothing, report failure)
+# while placeholders remain.
+detection_node:
+  ros__parameters:
+    camera_topic: /camera/camera/color/image_raw
+    # The path inside the vision container, not on the host. compose.yaml mounts
+    # the `models` named volume here, and the master PC confirmed the file is
+    # visible at this path (2026-09-03 19:15). The weights are not in Git: on a
+    # machine where nothing was copied into that volume the node logs the refusal
+    # and does not subscribe, which is the same inert start as an empty path was.
+    model_path: "/models/best.pt"
+    min_confidence: 0.5
+    # A filter, not a decoder. mapper.py turns this into a set, so the order
+    # here has no runtime effect — indices are decoded by the names baked into
+    # the .pt file. The order is still kept in step with models/MANIFEST.md so
+    # the two documents cannot drift; what ties the running weights to the
+    # MANIFEST is the sha256 in model_version, checked at load time.
+    # A subset is legal. A name this model never emits is not — every box of
+    # that class would be dropped silently, so the node warns about it.
+    class_allowlist:
+      - bolt
+      - hammer
+      - monkeyspanner
+      - nail
+      - pliers
+      - screwdriver
+      - wrench
+    source_model: yolo26m
+    model_version: b0ae9cdda140+pt
+    # D435i, rs-enumerate-devices 실측 0.001 (M11-f, 2026-09-05 13:13 기록
+    # inbox/주제/마스터PC-작업기록/2026-09-05_1313_M11f-rs-enumerate-container-o.txt).
+    # 카메라를 바꾸면 다시 잰다. CameraInfo 에는 없다(RFC 0001).
+    depth_scale: 0.001
+
+voice_node:
+  ros__parameters:
+    wake_word: ""             # TODO: decide the wake word with the team
+    language: ko
+    min_confidence: 0.75
+
+# Not started by bringup.launch.py on purpose: this node opens the microphone
+# and spends money per call. Launch it by itself when someone is at the desk:
+#   ros2 run rokey_p2_voice stt_node --ros-args --params-file <this file>
+# and trigger it with `ros2 service call /stt_node/listen std_srvs/srv/Trigger`.
+stt_node:
+  ros__parameters:
+    # Both empty = inert. The node still serves ~/listen and answers every call
+    # with the reason, but never opens the microphone. Filling these is the
+    # decision "we send audio to this provider" — 4인 합의 대기.
+    # Named stt_model / stt_model_version, not model / model_version: those are
+    # the names VoiceTraceContext already uses for this pair, and detection_node
+    # above holds `model_version` in the same file — tests/ci/test_model_manifest.py
+    # reads it by first regex match, so a second one here would be one file
+    # reordering away from checking the wrong node.
+    stt_model: ""             # TODO: e.g. whisper-1, once the provider is agreed
+    stt_model_version: ""     # TODO: the exact snapshot, for VoiceTranscript provenance
+    # The NAME of the environment variable holding the key. Never the key.
+    api_key_env: OPENAI_API_KEY
+    language: ko
+    record_seconds: 5.0
+    sample_rate: 16000
+    input_device: ""          # "" = ALSA default; digits = sounddevice index; else a name
+    # Below this recorded level the utterance is refused locally, before any
+    # request goes out. -45 dBFS is a starting point, not a measurement:
+    # 확인 필요 — re-set it from a quiet-room recording on the master PC.
+    min_level_dbfs: -45.0
+    max_no_speech_prob: 0.6
+    max_prompt_chars: 200
+    # Same seven names as detection_node above. An alias below that resolves to
+    # anything else is warned about at startup: the vision stage could never
+    # return that object.
+    class_allowlist:
+      - bolt
+      - hammer
+      - monkeyspanner
+      - nail
+      - pliers
+      - screwdriver
+      - wrench
+    # surface=label. Order does not matter — matching is longest-first, so
+    # 몽키스패너 wins over the 스패너 inside it. Spacing does not matter either;
+    # the surface is normalized (NFC, casefold, whitespace removed).
+    #
+    # This table is only for names. Paraphrases ("못 내리찍는 거") are NOT here
+    # and must not be added — an open-ended description is the intent
+    # extractor's job, and a table that guesses at them answers with
+    # deterministic confidence when it should stay silent.
+    #
+    # `못` is absent for the same reason it cannot be added: it is also the
+    # negation adverb, so it appears inside sentences about other tools. The
+    # case-marked forms are safe — 못 as an adverb never takes a particle.
+    aliases:
+      - 해머=hammer
+      - 햄머=hammer
+      - 헤머=hammer
+      - 망치=hammer
+      - hammer=hammer
+      # 드라이버 also names the DSR driver in team speech; in an operator
+      # command to the arm it is the tool.
+      - 드라이버=screwdriver
+      - 스크류드라이버=screwdriver
+      - 스크루드라이버=screwdriver
+      - screwdriver=screwdriver
+      - 몽키스패너=monkeyspanner
+      - 몽키렌치=monkeyspanner
+      - 몽키=monkeyspanner
+      - monkeyspanner=monkeyspanner
+      - 렌치=wrench
+      - 스패너=wrench
+      - wrench=wrench
+      - 플라이어=pliers
+      - 플라이어스=pliers
+      - 펜치=pliers
+      - 뻰치=pliers
+      - pliers=pliers
+      - 볼트=bolt
+      - bolt=bolt
+      - 못을=nail
+      - 못이=nail
+      - 못은=nail
+      - 네일=nail
+      - nail=nail
+
+robot_control_node:
+  ros__parameters:
+    robot_id: dsr01
+    robot_model: m0609
+    gripper_modbus_port: ""   # TODO: e.g. /dev/ttyUSB0 once the gripper is wired
+    gripper_modbus_slave_id: 1
+
+    # 파지 판정 임계값. 노드에 기본값이 없고(0.0), 없으면 _grip_thresholds 가
+    # **모든 그리퍼 명령을 거절**한다(robot_control_node.py:1166-1186). 09-09 17:45 에
+    # 재기동 후 주입을 잊어 웹 실습이 「pre_close failed: close」로 죽었다 — 사람이 매번
+    # 손으로 넣는 값이 아니라 이 리그의 실측이므로 여기 적는다.
+    # 판정식은 `폭 > empty + margin` 이다. GRIP 비트는 빈 손에서도 1 이라 폭이 판정을 진다
+    # (gripper.py:212-228).
+    #
+    # 실측 — 빈 손 close, 힘 40 N:
+    #   2026-09-09 17:52  8.80 ~ 9.00 mm (8회, 흔들림 0.20)  ← empty 는 이 최대치
+    #   2026-09-08        10.0 ~ 10.5 mm (#432 §2-g 기록)
+    # 날짜 사이에 1.5 mm 가 움직인다(세션 내 흔들림 0.2 보다 크다). 그래서 empty 는
+    # **관측된 최대 빈손**(10.5)으로, margin 은 세션 내 흔들림(0.2) + 여유(0.5) 로 둔다.
+    # → 판정 바닥 11.2 mm. 같은 바닥을 0.0090/0.0022 로 쪼갤 수도 있으나, 빈손이 가장
+    # 넓게 읽힌 값을 empty 에 두는 쪽이 「빈손을 물림으로 오판」에 대해 읽기 쉽다. 이보다 얇은 물체는 「물림」으로 읽히지
+    # 않는다(빈 손을 물림으로 오판하는 것보다 낫다). 패드·손가락·힘을 바꾸면 다시 잰다.
+    #   측정 도구: ~/practice-tools-0909/gripper_margin.py (팔은 움직이지 않는다)
+    gripper_empty_hand_width_m: 0.0105
+    gripper_grip_margin_m: 0.0007
+
+    # move_line lane. All four have NO default in the node: leave one out and the
+    # service refuses every call. They are measurements of this rig, not choices.
+    # Source: W3 motion round, 2026-09-08 14:13
+    # (inbox/주제/마스터PC-작업기록/2026-09-08_1413_W3-모션4회-정지시험-감속-Δ실측.md)
+    base_frame: base_link
+    # No `dsr01/` prefix — the live /tf publishes bare names (T0908-67, 실기 확인).
+    move_line_settled_samples: 20
+    # 20 samples at the measured 100 Hz = 200 ms.
+    #   T_stop is 58 ms at a 2e-4°/sample threshold and creeps to 98 ms if the
+    #   threshold drops to the noise floor, so 200 ms clears the slower reading.
+    #   The ceiling matters too: a stopped arm is NOT bit-exact. J4 toggles by
+    #   0.000148026° about once every 4.2 s (778 times in 55 min, 330,809 pairs),
+    #   and `motion_complete` compares positions exactly, so one toggle restarts
+    #   the count. 200 ms sits far below that MEAN interval.
+    #   ⚠ 4.24 s is a mean (778 in 55 min). The number this bound actually needs
+    #   is the MINIMUM interval, and it is not pulled yet (공마3, T0908-72 회신).
+    #   There is no threshold to hide behind: `motion_complete` compares
+    #   positions with `!=`, so a toggle of exactly one tick counts as motion.
+    #   Re-check this value against the minimum before the first supervised
+    #   grasp; if toggles ever cluster under 200 ms, a settle can starve.
+    move_line_max_gap_ms: 40.0
+    # **Measured while MOVING, which is the only window this parameter guards:**
+    # median 9.99 ms, min 1.89, max 18.23 (w3-motion, 2,700 samples, 공마3).
+    # The 13.3 ms figure quoted elsewhere is from the STOPPED window (1-a) and is
+    # the wrong ceiling for this: an arm under load is not an arm at home.
+    # **Either number is an observation, not a threshold.** Setting this at the
+    # worst seen leaves no room: one DDS or scheduler hiccup past it trips
+    # `stream_stale` mid-move, and that path stops the arm — the refusal becomes
+    # the ordinary ending. 40 ms is ~2.2x the worst seen while moving.
+    move_line_max_displacement_deg: 0.002
+    # Degrees. The node converts to radians (`math.radians`) before the judgment,
+    # because `/dsr01/joint_states` publishes radians and the W3 measurements are
+    # written in degrees — an operator copies the number from that table.
+    #
+    # Chosen against the two columns the round produced:
+    #   noise ceiling   a stopped arm covers at most 0.000148026° between samples
+    #                   (J4, 778 of 330,809 pairs over 55 min). 0.002 is 13.5x above it.
+    #   motion floor    the slowest motion measured, 0.379 °/s, covers 0.022499° in
+    #                   100 ms — 11x above. Separation 152x.
+    #
+    # **This value and `settled_samples` together set what counts as stopped:**
+    # motion slower than `deg / (samples * period)` reads as arrived. With 20
+    # samples at ~100 Hz that floor is 0.0100 °/s. The node computes and reports
+    # it (`slowest_detectable`), so the settle message says what it could not
+    # have seen — do not re-derive it here.
+    #
+    # ✅ MEASURED 2026-09-08 15:13, first move_line on the rig. At the minimum
+    # commandable speed_ratio (0.05) the slowest joint was J4 at 0.2815 °/s —
+    # 28.2x above this floor. The condition holds with room.
+    #
+    # ⚠ What this pair does NOT cover: after the arm stops, it rings. That first
+    # move logged 252 changes over 5.1 s of decay, 0.000098–0.000239°, with gaps
+    # widening 10 → 20 → 40 → 90 → 220 ms. Exact comparison never clears it, so
+    # the verdict landed 5.1 s late (5.4 s of travel reported as 10.6 s). This
+    # threshold is 8.4x above that ring, which is why it clears in ~50 ms
+    # instead — but the ring is why `timeout_ms` on a request must budget
+    # travel PLUS settling, not travel alone.
+    move_line_start_budget_ms: 5000.0
+    # ✅ Dead time measured 2026-09-08 15:13: request to first joint movement was
+    # **102 ms**, timed inside an rclpy client so no CLI discovery is counted.
+    # (An earlier 549 ms from the command line was mostly `ros2 service call`
+    # starting up, and was withdrawn rather than written down.) 5000 ms is 49x
+    # that. Kept generous on purpose: too large only means "we learn late that
+    # the arm never left", never a false arrival.

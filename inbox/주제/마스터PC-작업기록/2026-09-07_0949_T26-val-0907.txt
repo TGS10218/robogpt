@@ -1,0 +1,15 @@
+Ultralytics 8.4.137 🚀 Python-3.12.3 torch-2.11.0+cu128 CUDA:0 (NVIDIA GeForce RTX 4060 Laptop GPU, 7808MiB)
+YOLO26n summary (fused): 122 layers, 2,376,201 parameters, 0 gradients, 5.3 GFLOPs
+val: Fast image access ✅ (ping: 0.0±0.0 ms, read: 4551.3±633.7 MB/s, size: 226.1 KB)
+val: New cache created: /yolo_train/data_test_0907/test/labels.cache
+                   all         58        182      0.898      0.917      0.962      0.855
+                  bolt         20         20      0.869          1       0.99      0.853
+                hammer         23         23      0.518          1      0.995      0.982
+         monkeyspanner         23         23          1      0.934      0.995      0.894
+                  nail         22         22      0.937          1      0.993       0.78
+                pliers         27         27      0.965          1      0.995       0.93
+           screwdriver         28         28          1      0.853      0.986      0.784
+                wrench         39         39          1      0.628      0.781       0.76
+Speed: 5.3ms preprocess, 11.0ms inference, 0.0ms loss, 0.1ms postprocess per image
+Results saved to /runs/detect/val
+mAP50 0.9622769336140987 mAP50-95 0.8547221497572635

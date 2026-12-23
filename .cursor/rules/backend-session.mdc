@@ -1,0 +1,17 @@
+---
+description: 백엔드 폴더를 고칠 때 프론트·공유 규격·패키지 매니페스트를 건드리지 않는다.
+globs: src/**/*.py,tests/test_*.py,tests/ci/**/*.py,services/**/*.py
+alwaysApply: false
+---
+
+# Backend scope lockdown
+
+이 파일을 고치는 작업은 **백엔드 세션**이다.
+
+허용: `src/rokey_p2/`, `tests/`(`tests/qa/` 제외), `services/`
+
+금지: `web/`, `shared/`(규격 변경은 아키텍트 PR), `tests/qa/`, `package.json`, `package-lock.json`, `tsconfig.json`, `pyproject.toml`, `uv.lock`
+
+규격: `shared/types.ts` + `shared/openapi.yaml` 을 **읽고** 그대로 구현한다. FastAPI 모델의 `extra="forbid"` 와 OpenAPI `additionalProperties: false` 를 맞춘다.
+
+한 단위가 끝나면 그 경로의 단위 테스트와 모듈 docstring 에 cURL 예시를 남긴다.

@@ -1,0 +1,183 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # 문서만 바뀐 PR 에서 frontend·compose-render 를 건너뛴다. 판정 SSOT 는
+  # scripts/ci/classify_ci_changes.py (pytest 가 code=true/false 를 잠근다).
+  # test 는 항상 돈다 — check_doc_links.py 가 거기 있다.
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      code: ${{ steps.filter.outputs.code }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: filter
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.sha }}
+        run: |
+          set -uo pipefail
+          if [ "$EVENT_NAME" != "pull_request" ]; then
+            echo "event=$EVENT_NAME — PR 이 아니므로 전부 돈다"
+            echo "code=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # quotePath=false: 한글 경로가 8진 이스케이프되면 inbox md 가 코드로 분류된다.
+          # --no-renames: 코드 파일을 docs/ 로 옮긴 변경의 옛 경로를 같이 낸다.
+          if ! files=$(git -c core.quotePath=false diff --no-renames --name-only "$BASE_SHA" "$HEAD_SHA"); then
+            echo "git diff $BASE_SHA $HEAD_SHA 실패 — 전부 돈다" >&2
+            echo "code=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          printf '%s\n' "$files" | python3 scripts/ci/classify_ci_changes.py --github-output "$GITHUB_OUTPUT"
+
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install
+        run: python -m pip install -e ".[dev]"
+      - name: Format
+        run: ruff format --check .
+      - name: Lint
+        run: ruff check .
+      - name: Architecture invariants
+        run: python scripts/ci/check_architecture_invariants.py
+      - name: Doc links
+        run: python scripts/ci/check_doc_links.py
+      - name: Test
+        run: pytest
+
+  frontend:
+    needs: [changes]
+    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: web/frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/frontend/package-lock.json
+      - name: Install
+        run: npm ci
+      - name: Test
+        run: npm test
+      # Vitest만으로는 Docker context 밖의 @shared 누락을 못 잡는다.
+      - name: Build deployable frontend image
+        run: |
+          build_id="$(git -C ../.. describe --tags --always --dirty)"
+          docker build --build-arg FRONTEND_BUILD_ID="$build_id" -f ../../docker/frontend.Dockerfile -t rokey-p2-frontend:ci ../..
+      - name: Standalone image serves the page without a robot connection
+        run: |
+          container=$(docker run -d --network none -e HOSTNAME=127.0.0.1 rokey-p2-frontend:ci)
+          trap 'docker logs "$container"; docker rm -f "$container"' EXIT
+          for attempt in $(seq 1 20); do
+            if docker exec "$container" node -e 'fetch("http://127.0.0.1:3000").then(async r => { if (!r.ok || !(await r.text()).includes("세션을 읽는 중")) process.exit(1); }).catch(() => process.exit(1))'; then
+              exit 0
+            fi
+            sleep 1
+          done
+          exit 1
+
+  # docker compose 렌더 검사 (roadmap Phase 0). 값은 보간용 dummy — 실값은 로컬
+  # .env에만 있고, ROBOT_IP는 내부 IP 커밋 금지 규칙에 따라 TEST-NET 예시를 쓴다.
+  # fake 렌더에는 ROBOT_IP를 주지 않는다: robot-driver에 ':?'가 되돌아와 집(fake)
+  # 기동을 막는 회귀를 이 스텝이 잡는다(검증됨 — compose는 profile 제외 전에 전체 보간).
+  compose-render:
+    needs: [changes]
+    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      ROS_DOMAIN_ID: "63"
+      ROKEY_OPERATOR_TOKEN: ci-render-dummy
+      ROKEY_VIEW_TOKEN: ci-render-dummy
+      STREAM_COOKIE_SECRET: ci-render-dummy
+    steps:
+      - uses: actions/checkout@v4
+      - name: Render (fake, robot-driver 없음, ROBOT_IP 없이)
+        run: docker compose config --quiet
+      - name: Default render omits camera and robot-driver
+        run: |
+          names=$(docker compose config --format json | jq -r '.services | keys[]')
+          echo "$names"
+          if echo "$names" | grep -qx camera; then
+            echo "camera must not start without a profile" >&2
+            exit 1
+          fi
+          if echo "$names" | grep -qx robot-driver; then
+            echo "robot-driver must not start without real" >&2
+            exit 1
+          fi
+      - name: ROBOT_STACK=host render is the default render (compose.yaml unchanged)
+        # M9 경로는 compose 를 바꾸지 않는다 — robot-driver 는 profiles: ["real"]
+        # 뒤에 있고 이 경로는 그 profile 을 켜지 않는다. 두 렌더가 갈라지면
+        # 그 근거가 사라진 것이므로 여기서 잡는다.
+        env:
+          ROBOT_STACK: host
+          ROKEY_COMPOSITION: main_ros
+        run: |
+          names=$(docker compose config --format json | jq -r '.services | keys[]')
+          echo "$names"
+          if echo "$names" | grep -qx robot-driver; then
+            echo "robot-driver must stay off for the host robot stack" >&2
+            exit 1
+          fi
+          if ! echo "$names" | grep -qx web-api; then
+            echo "web-api must still render" >&2
+            exit 1
+          fi
+      - name: camera profile starts camera without robot-driver
+        run: |
+          names=$(docker compose --profile camera config --format json | jq -r '.services | keys[]')
+          echo "$names"
+          echo "$names" | grep -qx camera
+          if echo "$names" | grep -qx robot-driver; then
+            echo "robot-driver must stay off for --profile camera" >&2
+            exit 1
+          fi
+      - name: Render (--profile real)
+        env:
+          ROBOT_IP: "203.0.113.10"
+        run: docker compose --profile real config --quiet
+      - name: real profile starts camera and robot-driver
+        env:
+          ROBOT_IP: "203.0.113.10"
+        run: |
+          names=$(docker compose --profile real config --format json | jq -r '.services | keys[]')
+          echo "$names"
+          echo "$names" | grep -qx camera
+          echo "$names" | grep -qx robot-driver
+      - name: stream-relay/gateway command 분리 검사 (§3)
+        env:
+          ROBOT_IP: "203.0.113.10"
+        run: |
+          relay=$(docker compose config --format json | jq -c '.services."stream-relay".command')
+          gateway=$(docker compose config --format json | jq -c '.services."stream-gateway".command')
+          echo "relay=$relay gateway=$gateway"
+          test -n "$relay" && test "$relay" != "null" && test "$relay" != "$gateway"

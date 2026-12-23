@@ -1,0 +1,252 @@
+[
+    {
+        "Id": "cbe71b78df097133e4c4ab1596ede268eb73882d9c1488e76ab452a814682a36",
+        "Created": "2026-09-01T05:14:49.478662948Z",
+        "Path": "/ros_entrypoint.sh",
+        "Args": [
+            "bash",
+            "-c",
+            "groupadd -g 992 render 2>/dev/null || true; exec sleep infinity"
+        ],
+        "State": {
+            "Status": "running",
+            "Running": true,
+            "Paused": false,
+            "Restarting": false,
+            "OOMKilled": false,
+            "Dead": false,
+            "Pid": 209980,
+            "ExitCode": 0,
+            "Error": "",
+            "StartedAt": "2026-09-03T00:50:38.98534642Z",
+            "FinishedAt": "2026-09-02T11:16:34.808008016Z"
+        },
+        "Image": "sha256:2589a8fba5257307857890173c069852c2abf913a0be7970f172478baecb09e4",
+        "ResolvConfPath": "/var/lib/docker/containers/cbe71b78df097133e4c4ab1596ede268eb73882d9c1488e76ab452a814682a36/resolv.conf",
+        "HostnamePath": "/var/lib/docker/containers/cbe71b78df097133e4c4ab1596ede268eb73882d9c1488e76ab452a814682a36/hostname",
+        "HostsPath": "/var/lib/docker/containers/cbe71b78df097133e4c4ab1596ede268eb73882d9c1488e76ab452a814682a36/hosts",
+        "LogPath": "/var/lib/docker/containers/cbe71b78df097133e4c4ab1596ede268eb73882d9c1488e76ab452a814682a36/cbe71b78df097133e4c4ab1596ede268eb73882d9c1488e76ab452a814682a36-json.log",
+        "Name": "/yolo-detection",
+        "RestartCount": 0,
+        "Driver": "overlayfs",
+        "Platform": "linux",
+        "MountLabel": "",
+        "ProcessLabel": "",
+        "AppArmorProfile": "unconfined",
+        "ExecIDs": null,
+        "HostConfig": {
+            "Binds": [
+                "/home/<lab-user>/cobot2_ws/src/cobot2/yolo_container:/ros2_ws/src",
+                "/home/<lab-user>/corecode/yolo_train:/yolo_train",
+                "/tmp/.X11-unix:/tmp/.X11-unix:rw",
+                "/home/<lab-user>/.config/cyclonedds/cyclonedds.xml:/cyclonedds.xml:ro"
+            ],
+            "ContainerIDFile": "",
+            "LogConfig": {
+                "Type": "json-file",
+                "Config": {}
+            },
+            "NetworkMode": "host",
+            "PortBindings": {},
+            "RestartPolicy": {
+                "Name": "no",
+                "MaximumRetryCount": 0
+            },
+            "AutoRemove": false,
+            "VolumeDriver": "",
+            "VolumesFrom": null,
+            "ConsoleSize": [
+                45,
+                61
+            ],
+            "CapAdd": null,
+            "CapDrop": null,
+            "CgroupnsMode": "private",
+            "Dns": null,
+            "DnsOptions": [],
+            "DnsSearch": [],
+            "ExtraHosts": null,
+            "GroupAdd": null,
+            "IpcMode": "private",
+            "Cgroup": "",
+            "Links": null,
+            "OomScoreAdj": 0,
+            "PidMode": "",
+            "Privileged": true,
+            "PublishAllPorts": false,
+            "ReadonlyRootfs": false,
+            "SecurityOpt": [
+                "label=disable"
+            ],
+            "UTSMode": "",
+            "UsernsMode": "",
+            "ShmSize": 8589934592,
+            "Runtime": "runc",
+            "Isolation": "",
+            "CpuShares": 0,
+            "Memory": 0,
+            "NanoCpus": 0,
+            "CgroupParent": "",
+            "BlkioWeight": 0,
+            "BlkioWeightDevice": [],
+            "BlkioDeviceReadBps": [],
+            "BlkioDeviceWriteBps": [],
+            "BlkioDeviceReadIOps": [],
+            "BlkioDeviceWriteIOps": [],
+            "CpuPeriod": 0,
+            "CpuQuota": 0,
+            "CpuRealtimePeriod": 0,
+            "CpuRealtimeRuntime": 0,
+            "CpusetCpus": "",
+            "CpusetMems": "",
+            "Devices": [],
+            "DeviceCgroupRules": null,
+            "DeviceRequests": [
+                {
+                    "Driver": "",
+                    "Count": -1,
+                    "DeviceIDs": null,
+                    "Capabilities": [
+                        [
+                            "gpu"
+                        ]
+                    ],
+                    "Options": {}
+                }
+            ],
+            "MemoryReservation": 0,
+            "MemorySwap": 0,
+            "MemorySwappiness": null,
+            "OomKillDisable": null,
+            "PidsLimit": null,
+            "Ulimits": [],
+            "CpuCount": 0,
+            "CpuPercent": 0,
+            "IOMaximumIOps": 0,
+            "IOMaximumBandwidth": 0,
+            "MaskedPaths": null,
+            "ReadonlyPaths": null
+        },
+        "Storage": {
+            "RootFS": {
+                "Snapshot": {
+                    "Name": "overlayfs"
+                }
+            }
+        },
+        "Mounts": [
+            {
+                "Type": "bind",
+                "Source": "/home/<lab-user>/cobot2_ws/src/cobot2/yolo_container",
+                "Destination": "/ros2_ws/src",
+                "Mode": "",
+                "RW": true,
+                "Propagation": "rprivate"
+            },
+            {
+                "Type": "bind",
+                "Source": "/home/<lab-user>/corecode/yolo_train",
+                "Destination": "/yolo_train",
+                "Mode": "",
+                "RW": true,
+                "Propagation": "rprivate"
+            },
+            {
+                "Type": "bind",
+                "Source": "/tmp/.X11-unix",
+                "Destination": "/tmp/.X11-unix",
+                "Mode": "rw",
+                "RW": true,
+                "Propagation": "rprivate"
+            },
+            {
+                "Type": "bind",
+                "Source": "/home/<lab-user>/.config/cyclonedds/cyclonedds.xml",
+                "Destination": "/cyclonedds.xml",
+                "Mode": "ro",
+                "RW": false,
+                "Propagation": "rprivate"
+            }
+        ],
+        "Config": {
+            "Hostname": "<lab-host>",
+            "Domainname": "",
+            "User": "",
+            "AttachStdin": false,
+            "AttachStdout": false,
+            "AttachStderr": false,
+            "Tty": false,
+            "OpenStdin": false,
+            "StdinOnce": false,
+            "Env": [
+                "RMW_IMPLEMENTATION=rmw_cyclonedds_cpp",
+                "ROS_DOMAIN_ID=60",
+                "CYCLONEDDS_URI=file:///cyclonedds.xml",
+                "PYTHONUNBUFFERED=1",
+                "DISPLAY=:1",
+                "QT_X11_NO_MITSHM=1",
+                "ROS_DISTRO=jazzy",
+                "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+                "LANG=C.UTF-8",
+                "LC_ALL=C.UTF-8"
+            ],
+            "Cmd": [
+                "bash",
+                "-c",
+                "groupadd -g 992 render 2>/dev/null || true; exec sleep infinity"
+            ],
+            "Image": "ros:jazzy-ros-base-noble",
+            "Volumes": null,
+            "WorkingDir": "/ros2_ws",
+            "Entrypoint": [
+                "/ros_entrypoint.sh"
+            ],
+            "Labels": {
+                "org.opencontainers.image.version": "24.04"
+            }
+        },
+        "NetworkSettings": {
+            "SandboxID": "fc676ba884cbe5cfc1d18e7e6175d7c6f91cf3a1e3f29d182018c925bc15c935",
+            "SandboxKey": "/var/run/docker/netns/default",
+            "Ports": {},
+            "Networks": {
+                "host": {
+                    "IPAMConfig": null,
+                    "Links": null,
+                    "Aliases": null,
+                    "DriverOpts": null,
+                    "GwPriority": 0,
+                    "NetworkID": "0baa472db7e999bf9546d59948394d2f965a3881194cf65292e7d5ddde5c1729",
+                    "EndpointID": "527b718d78671475500e86515c39ab8b066c5c46d1ad272866ec8ffa82cd29e7",
+                    "Gateway": "",
+                    "IPAddress": "",
+                    "MacAddress": "",
+                    "IPPrefixLen": 0,
+                    "IPv6Gateway": "",
+                    "GlobalIPv6Address": "",
+                    "GlobalIPv6PrefixLen": 0,
+                    "DNSNames": null
+                }
+            }
+        },
+        "ImageManifestDescriptor": {
+            "mediaType": "application/vnd.oci.image.manifest.v1+json",
+            "digest": "sha256:bab7e640bf79cd84957e4e18fcba7d87efc3385b4e3f36a32eeca01638e43206",
+            "size": 2905,
+            "annotations": {
+                "com.docker.official-images.bashbrew.arch": "amd64",
+                "org.opencontainers.image.base.digest": "sha256:6366e3768c03855a860975133963df9429c24040a2e2b0ba82bd0a998ce59568",
+                "org.opencontainers.image.base.name": "ros:jazzy-ros-core-noble",
+                "org.opencontainers.image.created": "2026-08-18T20:23:12Z",
+                "org.opencontainers.image.revision": "0038f1c3a11aa0fc573d698b39ab5c204aad5a40",
+                "org.opencontainers.image.source": "https://github.com/osrf/docker_images.git#0038f1c3a11aa0fc573d698b39ab5c204aad5a40:ros/jazzy/ubuntu/noble/ros-base",
+                "org.opencontainers.image.url": "https://hub.docker.com/_/ros",
+                "org.opencontainers.image.version": "jazzy-ros-base"
+            },
+            "platform": {
+                "architecture": "amd64",
+                "os": "linux"
+            }
+        }
+    }
+]

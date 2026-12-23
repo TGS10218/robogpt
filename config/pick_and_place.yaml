@@ -1,0 +1,57 @@
+# Pick & Place 실행 값 — ADR 0004 결정 4. 코드 상수가 아니라 여기서 온다.
+#
+# 실기 실측 전 기본값. 값의 출처는 오른쪽 주석. 비어 있는 키는 노드가 모든
+# move_line 을 거절하는 조건이다(fail-closed) — 값을 지어 넣지 않는다.
+pick_and_place:
+  pre_grasp_offset_mm: 100      # 결정 4: 기하 설계 0.05~0.1 m 중 큰 쪽. ④ 블록 합의 뒤 확정
+  # T-PRECLOSE: 실기 설정이다. 0은 안전 거절 센티넬이며 실제 값은
+  # config/local/pick_and_place.local.yaml 에만 둔다. 패드 z 보정은
+  # 09-08 실측 개폐 구간의 선형식과 3 mm 여유고로 계산한다.
+  pre_close_ratio: 0
+  attempt_budget: 2             # 결정 4: 첫 후보 실패 시 한 번만 더, 소진이면 needs_review
+  speed_ratio: null             # 미결정 — 실기 실측 뒤. null 이면 거절
+  accel_ratio: null             # 미결정 — 실기 실측 뒤. null 이면 거절
+  max_age_ms: 200               # 비전 신선도 예산(작전 계획 §2 게이트 ③). 시계원은 파지 계약 9-5
+  rg2_stroke_max_m: 0.110       # RG2 최대 개방 — M17 기준선 110.7 mm(현황 §4-9). 파지 계약 9-4 컷
+  # ⚠ 큐 47 이 닫히기 전까지 숫자를 넣지 않는다. 어댑터가 벤더
+  # `/onrobot/sendCommand` 경로로 가면 힘을 정하는 것은 그 서버의 현재 `rgfr`
+  # 이고, 「40 N 이외 거절」로 합의되면 이 값이 40 이어야 한다 — 20 인 채로
+  # 그렇게 되면 GRIP 이 매번 실패해 후보를 다 소진하고 needs_review 로 간다.
+  # 여유(margin)도 실제로 쓸 힘에서 재야 한다(#432: 40 N 16.6 mm · 5 N 18.1 mm,
+  # 1.5 mm 차). 그래서 이 파일의 다른 미결값 셋과 같이 null 로 둔다 —
+  # 숫자가 main 에 자리를 잡으면 그것이 기본값이 된다.
+  grip_force_n: null            # 미결정 — 큐 47. null 이면 거절
+  place_pose_mm: null           # 미결정 — 큐 46. null 이면 잡기만 (LIFT 뒤 종료)
+  place_above_mm: null         # place_pose_mm 가 있을 때 필수(양수). PLACE_ABOVE 가 PLACE 보다 base +Z 로 얼마나 위인가(mm)
+  home_after_place: false       # RETRACT 뒤 allowlist home 을 보내고 STANDBY 를 기다린 뒤 DONE. 잡기만이면 무의미
+                                # 놓을 자리(base 프레임, mm, 위치만). 09-08 에 [350, -100, 50] 에
+                                # 놓았고 그건 후보지 결정이 아니다. 숫자를 지어 넣지 않는다.
+  width_tolerance_m: null       # 미결정 — 계획 폭과 실측 폭이 얼마나 벌어지면 어긋난 것인가.
+                                # 파지 기하가 아는 값이지 화면이 아는 값이 아니다. null 이면
+                                # 서버가 판정을 안 하고 두 수만 보내며, 화면은 나란히 놓고
+                                # 판정하지 않는다. 큐 47 의 여유값과 같은 자리
+  motion_timeout_ms: 20000      # ROKEY_MOTION_RESULT_TIMEOUT_SECONDS 잠정 20 s 와 같은 값. estop 예산과 공유하지 않음
+  fly_in_mode: false            # 프로세스 플래그. HTTP 가 프로필을 안 넘길 때만 PRE_CLOSE 먼저.
+  # 웹 클릭 토글은 POST motion_profile (생략=safe 단계별, fly_in=비행 중 미리 닫기).
+  # 마스터 PC 런타임 토글(Git 운영 숫자가 아님). 재기동한 스택에만 적용.
+  #   ROKEY_SNAP_SOLVE=1  클릭 PLAN 이 최신 RGB-D 1장만 동결 (3 s 히스토리·max_age 확장 안 함).
+  #                       detection_node 파라미터 snap_solve:=true 와 같음.
+  #                       compose 의 vision·web-api 가 .env 에서 이 이름을 전달한다 —
+  #                       그 전에는 컨테이너에 이름이 없어 켤 수단이 `ros2 param set`
+  #                       뿐이었고, 재기동마다 조용히 폴백 경로로 돌아갔다.
+  #   ROKEY_FLY_IN=1      HTTP 없는 호출에서 PRE_CLOSE 를 APPROACH 전에 끝냄.
+  #                       웹 클릭은 motion_profile 이 이긴다 (기본 safe).
+  #                       DESCEND 는 여전히 W3 정지 후 GRIP. MoveLine 슬롯이
+  #                       비행 중 두 번째 amovel 을 거절하므로 5 mm 근접
+  #                       핸드오프는 .srv 를 바꾸지 않고는 불가.
+  # J4–J6 는 매뉴얼 ±360°. 경사 접근의 실기 게이트는 wrist singularity 거절
+  # (world-flatten DESCEND 는 grasp_z_offset 부호를 뒤집으므로 폴백으로 쓰지 않음).
+  workspace_bounds_mm: null     # 미결정 — 실기 실측 뒤. null 이면 노드가 모든 move_line 거절
+  # ⚠ 이 값은 **팔의 도달 범위**다. 작업면이 아니다.
+  # 09-10 에 둘을 한 값에 담았다가 깨졌다: z_min 을 「작업면 − 패드 오프셋」으로
+  # 재 두었는데 스펀지 받침을 치우자 파지 목표가 7.4 mm 내려가 전부 거절됐다
+  # (z=0.0026 m is 0.0074 m below ... 0.0100). 계획은 옳았고 게이트가 막았다.
+  # 그리고 숫자 하나로는 계단형 치구를 아예 표현할 수 없다 — 면이 둘이면 바닥도 둘이다.
+  # 오늘 테이블 위에 있는 것의 바닥은 노드 파라미터 move_line_surface_floor_mm 이고,
+  # 비우면 도달 범위만 적용된다(종전 동작). 실제 적용되는 바닥은 둘 중 높은 쪽이라,
+  # 치구 값이 도달 범위보다 낮아도 팔이 더 내려가지는 않는다.

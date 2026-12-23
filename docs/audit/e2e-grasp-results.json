@@ -1,0 +1,43 @@
+{
+  "zyz_rotation_changed": {
+    "sent_zyz_deg": [
+      90.0,
+      179.0,
+      90.0
+    ],
+    "rotation_error_deg": 1.414204587376545,
+    "39.3mm_local_z_point_error_mm": 0.9699801942703921
+  },
+  "descend_zero_offset": "PASS: identical XYZ",
+  "invalid_quaternion": "PASS: zero and NaN refused",
+  "preclose_clearance_not_checked": {
+    "candidate_width_mm": 40,
+    "accepted_measured_width_mm": 5.0
+  },
+  "post_lift_verification_skipped": "REPRODUCED: returns without verifier call",
+  "live_posx_age_unchecked": "REPRODUCED: finite stale snapshot accepted",
+  "freeze_does_not_pair_capture_time": {
+    "synthetic_X_error_mm": 10.0
+  },
+  "snap_index_switches_object": {
+    "clicked": "hammer at old index 0",
+    "selected": "screwdriver",
+    "rewritten_id": "101.000000000:0"
+  },
+  "start_only_wrist_gate": {
+    "start_scale": 1.0,
+    "illustrative_J5_path_deg": [
+      20,
+      0,
+      -20
+    ],
+    "middle_abs_sin_J5": 0
+  },
+  "w3_is_stop_not_target_arrival": "CONFIRMED: settles at arbitrary intermediate joints",
+  "preflight_missing_motion_parameters": {
+    "exit_code": 0,
+    "motion_parameters": "absent",
+    "pnp_yaml": "absent",
+    "message": "REPRODUCED: all preflight gates green"
+  }
+}

@@ -1,0 +1,216 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rokey.local/shared/bridge.schema.json",
+  "title": "ROKEY P2 ROS-Web bridge frames",
+  "description": "WebSocket frames on GET /api/ws/telemetry. HTTP DTO SSOT remains shared/openapi.yaml. No rosbridge. No WebRTC.",
+  "$defs": {
+    "TelemetryAuthFrame": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type"],
+      "properties": {
+        "type": { "const": "auth" },
+        "view_token": { "type": "string", "minLength": 1 },
+        "operator_token": { "type": "string", "minLength": 1 }
+      }
+    },
+    "RuntimeSnapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "task_id", "step", "message", "revision"],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": ["idle", "running", "stopping", "failed"]
+        },
+        "task_id": { "type": ["string", "null"] },
+        "step": { "type": ["integer", "null"], "minimum": 0 },
+        "message": { "type": "string", "maxLength": 1000 },
+        "revision": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "RobotSnapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "link",
+        "motion",
+        "robot_state",
+        "tcp_mm_deg",
+        "joints_deg",
+        "observed_at",
+        "revision",
+        "detail"
+      ],
+      "properties": {
+        "link": {
+          "type": "string",
+          "enum": ["disconnected", "connected", "stale", "error"]
+        },
+        "motion": {
+          "type": "string",
+          "enum": ["unknown", "idle", "moving", "stopped"]
+        },
+        "robot_state": {
+          "type": ["integer", "null"],
+          "minimum": 0,
+          "maximum": 15
+        },
+        "tcp_mm_deg": {
+          "oneOf": [
+            {
+              "type": "array",
+              "minItems": 6,
+              "maxItems": 6,
+              "items": { "type": "number" }
+            },
+            { "type": "null" }
+          ]
+        },
+        "joints_deg": {
+          "oneOf": [
+            {
+              "type": "array",
+              "minItems": 6,
+              "maxItems": 6,
+              "items": { "type": "number" }
+            },
+            { "type": "null" }
+          ]
+        },
+        "observed_at": { "type": ["string", "null"] },
+        "revision": { "type": "integer", "minimum": 0 },
+        "detail": { "type": "string", "maxLength": 1000 }
+      }
+    },
+    "TelemetryPoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["x", "y", "z"],
+      "properties": {
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "z": { "type": "number" }
+      }
+    },
+    "TelemetryDetection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "detection_id",
+        "label",
+        "confidence",
+        "x",
+        "y",
+        "width",
+        "height",
+        "has_position"
+      ],
+      "properties": {
+        "detection_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "label": { "type": "string" },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+        "x": { "type": "number", "minimum": 0, "maximum": 1 },
+        "y": { "type": "number", "minimum": 0, "maximum": 1 },
+        "width": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+        "height": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+        "has_position": { "type": "boolean" },
+        "position": { "$ref": "#/$defs/TelemetryPoint" }
+      }
+    },
+    "TelemetryDetections": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["header", "source_model", "model_version", "detections"],
+      "properties": {
+        "header": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["stamp", "frame_id"],
+          "properties": {
+            "stamp": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["sec", "nanosec"],
+              "properties": {
+                "sec": { "type": "integer", "minimum": 0 },
+                "nanosec": { "type": "integer", "minimum": 0, "maximum": 999999999 }
+              }
+            },
+            "frame_id": { "type": "string" }
+          }
+        },
+        "source_model": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "model_version": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "detections": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/TelemetryDetection" }
+        }
+      }
+    },
+    "GraspChosen": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "detection_id",
+        "label",
+        "strategy",
+        "width_m",
+        "quality",
+        "semantic_part"
+      ],
+      "properties": {
+        "detection_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "label": { "type": "string" },
+        "strategy": { "type": "string" },
+        "width_m": { "type": "number", "minimum": 0 },
+        "quality": { "type": "number", "minimum": 0, "maximum": 1 },
+        "semantic_part": { "type": "string" }
+      }
+    },
+    "GraspObservation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "attempt",
+        "attempt_budget",
+        "force_n",
+        "last_error_code",
+        "last_error_message",
+        "chosen"
+      ],
+      "properties": {
+        "status": { "type": "string", "enum": ["absent", "empty", "ready"] },
+        "attempt": { "type": "integer", "minimum": 0 },
+        "attempt_budget": { "type": "integer", "minimum": 0 },
+        "force_n": { "type": ["number", "null"] },
+        "last_error_code": { "type": "string" },
+        "last_error_message": { "type": "string" },
+        "chosen": {
+          "oneOf": [{ "$ref": "#/$defs/GraspChosen" }, { "type": "null" }]
+        }
+      }
+    },
+    "TelemetryPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["revision", "runtime", "robot"],
+      "properties": {
+        "revision": { "type": "integer", "minimum": 1 },
+        "runtime": { "$ref": "#/$defs/RuntimeSnapshot" },
+        "robot": { "$ref": "#/$defs/RobotSnapshot" },
+        "detections": {
+          "oneOf": [{ "$ref": "#/$defs/TelemetryDetections" }, { "type": "null" }]
+        },
+        "grasp": {
+          "oneOf": [{ "$ref": "#/$defs/GraspObservation" }, { "type": "null" }]
+        }
+      }
+    }
+  },
+  "oneOf": [
+    { "$ref": "#/$defs/TelemetryAuthFrame" },
+    { "$ref": "#/$defs/TelemetryPayload" }
+  ]
+}

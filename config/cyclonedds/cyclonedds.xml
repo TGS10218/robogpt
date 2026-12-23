@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  CycloneDDS 단일 소스 (docs/architecture/web-ros.md §4) - 전 ROS 컨테이너에 :ro 마운트.
+
+  - lo(loopback) 고정: compose bridge에서는 DDS discovery가 성립하지 않으므로 전
+    ROS 서비스가 network_mode: host로 이 설정을 공유한다. 이 파일이 없으면 각
+    컨테이너 진입점(docker/ros-entrypoint.sh)이 기동을 거부한다(fail-closed) -
+    부재/오설정 시 CycloneDDS 기본값은 전 NIC fail-open이기 때문이다.
+  - 두 번째 자물쇠는 compose env의 ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST 다.
+  - SocketReceiveBufferSize min=64MB 는 커널 rmem_max >= 64MB 선행이 필수다
+    (scripts/host-setup.sh) - 미달이면 participant 생성이 하드 실패하고, one-shot
+    dds-check 서비스가 그 전에 기동을 거부한다. 요구는 min 하나뿐이며 교육 자료의
+    2GB/256MB 블록은 복붙하지 않는다 (§3 전제조건 주석).
+  - 호스트 ~/.config/cyclonedds/cyclonedds.xml 은 건드리지 않는다 (§4-1).
+-->
+<CycloneDDS xmlns="https://cdds.io/config">
+  <Domain Id="any">
+    <General>
+      <Interfaces>
+        <NetworkInterface name="lo" multicast="true"/>
+      </Interfaces>
+      <AllowMulticast>true</AllowMulticast>
+    </General>
+    <Internal>
+      <SocketReceiveBufferSize min="64MB"/>
+    </Internal>
+  </Domain>
+</CycloneDDS>

@@ -1,0 +1,45 @@
+header:
+  stamp:
+    sec: 1788661168
+    nanosec: 651976563
+  frame_id: camera_color_optical_frame
+source_model: yolo26n
+model_version: ba841bc0b9bd+pt
+detections:
+- detection_id: 1788661168.651976563:0
+  label: hammer
+  confidence: 0.9773927330970764
+  x: 0.45565301179885864
+  y: 0.15024380385875702
+  width: 0.4095498323440552
+  height: 0.26512014865875244
+  has_position: false
+  position:
+    x: 0.0
+    y: 0.0
+    z: 0.0
+- detection_id: 1788661168.651976563:1
+  label: pliers
+  confidence: 0.9404342770576477
+  x: 0.10294491797685623
+  y: 0.4184403121471405
+  width: 0.35282474756240845
+  height: 0.4151204526424408
+  has_position: false
+  position:
+    x: 0.0
+    y: 0.0
+    z: 0.0
+- detection_id: 1788661168.651976563:2
+  label: screwdriver
+  confidence: 0.7610903382301331
+  x: 0.5246240496635437
+  y: 0.7067720890045166
+  width: 0.3259175419807434
+  height: 0.11012957245111465
+  has_position: false
+  position:
+    x: 0.0
+    y: 0.0
+    z: 0.0
+---

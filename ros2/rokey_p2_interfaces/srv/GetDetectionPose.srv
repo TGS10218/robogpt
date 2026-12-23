@@ -1,0 +1,13 @@
+# Fresh 3D sample from the latest DetectionArray. No separate depth pipeline.
+# detection_id selects one instance when several detections share a label.
+# Empty detection_id falls back to label matching: zero matches or two or more
+# matches are success=false — do not pick an instance arbitrarily.
+# max_age_ms rejects stale frames (0 = server default freshness budget).
+string detection_id
+string label
+float32 max_age_ms
+---
+bool success
+Detection detection
+builtin_interfaces/Time stamp
+string trace

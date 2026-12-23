@@ -1,0 +1,70 @@
+# Straight-line move to one target pose. P&P only — NOT on the common command
+# allowlist (ADR 0004 decision 1: the web plane never receives coordinates).
+#
+# target is in the ROBOT BASE frame, already transformed. The camera->base TF
+# is the robot adapter's (grasp contract §9-3) and this server does not do it:
+# it refuses any frame_id that is not the configured base frame rather than
+# executing camera-frame metres as base-frame metres.
+#
+# ⚠ 4인 합의 문항 — THE posx/ZYZ CONVERSION HAPPENS HERE, and that diverges
+# from GraspCandidate.msg:2-3, which assigns it to adapters/ros/robot.py.
+# The divergence is the decision, not an oversight: `movel` is reachable only
+# from this node, so a .srv carrying a quaternion pose must convert here. The
+# alternative keeps that message's stated owner by carrying six posx floats
+# instead — and loses the frame_id check above, because six base-frame floats
+# and six camera-frame floats are indistinguishable once unpacked. What is
+# being chosen is the OWNER of the conversion, not an extra gate.
+# GraspCandidate.msg is left alone until the agreement lands.
+#
+# ⚠ target is the pose of the ACTIVE TCP, not of the flange. On 09-08 those
+# were 240.0 mm apart: `/tf`'s `tool0` is the flange and the Doosan TCP
+# (GripperDA_v1) sits that far beyond it (queue 53). A `frame_id` of
+# `base_link` says which frame the numbers are in; it does not say which point
+# on the arm they describe, and no type here can. A pose meant for the flange
+# and executed as a TCP pose is off by the tool length in the tool's direction.
+#
+# header.stamp stays the instant the pose was measured. It is provenance here,
+# not a TF lookup key, and 0 is refused: "unstamped" and "1970" are the same
+# bits.
+#
+# speed_ratio/accel_ratio are 0.05~0.5, the same band as home/jog
+# (dispatch.py). They are PASSED TO movel, not discarded — `home` drops its
+# speed_ratio because DSR move_home has no velocity argument (#460) and movel
+# does; a server that accepts and drops them violates this contract.
+#
+# timeout_ms 0 is refused. There is no server default: how long a move may take
+# is a property of the move, not of this file.
+#
+# ⚠ Budget TRAVEL PLUS SETTLING. The arm rings after it stops — the first
+# supervised move on this rig travelled for 5.4 s and was not judged stopped
+# until 10.6 s, because 252 position changes decayed over 5.1 s afterwards
+# (2026-09-08 15:13; the figures sit next to the parameters in
+# ros2/rokey_p2_bringup/config/default.yaml). A timeout sized to the travel
+# alone expires during normal settling, and that ending stops the arm.
+geometry_msgs/PoseStamped target
+float32 speed_ratio
+float32 accel_ratio
+uint32 timeout_ms
+# Observed work-surface height in base_link (metres), already transformed.
+# has_surface_floor false: ignore surface_floor_m and use the static fixture
+# parameter if set, else the reach envelope. Observed replaces static; it
+# cannot lower the arm below min_m[2]. This server does not look up TF.
+# surface_floor_m is the contact Z before the seat margin; dispatch subtracts
+# SEAT_FLOOR_M. Vision must not subtract it again.
+bool has_surface_floor
+float32 surface_floor_m
+---
+# success=false always carries a code and a message. Never a bare no.
+#
+# "completed" means the ARM STOPPED MOVING, judged from /dsr01/joint_states
+# position (ADR 0005 "W3 채택", 2026-09-05 13:35). It does not mean the movel
+# call returned: `amovel` returns before the motion starts, and `move_home`
+# returning early is exactly the false completion #479 recorded.
+#
+# completed_at is the instant that judgment fired, not the instant this reply
+# was built. Filling it with the reply time reinstates W1 under a new name.
+# It stays zero on every failure.
+bool success
+string code
+string message
+builtin_interfaces/Time completed_at

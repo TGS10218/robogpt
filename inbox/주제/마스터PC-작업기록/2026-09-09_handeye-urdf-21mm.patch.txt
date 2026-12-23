@@ -1,0 +1,60 @@
+From 378a75b42a0c589bb91abf80f7d68bd5760958fa Mon Sep 17 00:00:00 2001
+From: BDK <l.jaebeom@gmail.com>
+Date: Wed, 9 Sep 2026 18:08:54 +0900
+Subject: [PATCH] fix(urdf): correct hand-eye mount translation by 21 mm
+
+The camera mount translation in `tool0_to_bracket` was a hand-entered
+approximation, not a calibration. Contact probing on 2026-09-09 measured
+it 21 mm off in the plane perpendicular to the approach axis, which made
+every vision-guided grasp close about 20 mm to the side of the object:
+10 attempts, 0 successes that morning.
+
+The error is fixed in the TOOL frame, so it rotates with the wrist. That
+is why per-round vision readings looked stable while the arm kept missing,
+and why comparing the pad centre against the vision target can never reveal
+it - the pad centre sits on the tool axis (tool0 -> finger = 182.8, 0,
++/-32.0) and the controller lands within 0.1 mm, so that difference is
+structurally zero.
+
+How it was measured, and how to check this change:
+  Park the camera over one rigid object and read its base coordinates at
+  tool yaw 0 deg and 180 deg. A correct mount gives the same answer twice.
+  Before: the two readings differed by 42.3 mm, and their mean matched a
+  contact measurement of the same object within 1.5 mm - the signature of
+  a translation error, not a rotation. After: 3.1 mm, which the 4 mm gap
+  between the two camera positions already accounts for.
+
+  delta in tool0 axes = (0, -18.4, +13.2) mm, applied to the joint origin.
+
+Grasping went from 0/10 before to 4/4 after, with no change to the grasp
+planner, the pad model or the gripper widths.
+
+Not corrected here: the camera reads object tops about 4 mm high. That is
+a separate depth bias and is left for a measurement of its own.
+
+Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01KmbJxDk4mbgsQZCJbwdEQP
+---
+ src/m0609_rg2_bringup/urdf/realsense_bracket.urdf.xacro | 6 +++++-
+ 1 file changed, 5 insertions(+), 1 deletion(-)
+
+diff --git a/src/m0609_rg2_bringup/urdf/realsense_bracket.urdf.xacro b/src/m0609_rg2_bringup/urdf/realsense_bracket.urdf.xacro
+index 5330209..7acd408 100644
+--- a/src/m0609_rg2_bringup/urdf/realsense_bracket.urdf.xacro
++++ b/src/m0609_rg2_bringup/urdf/realsense_bracket.urdf.xacro
+@@ -63,7 +63,11 @@
+       목표: STL Z축 → tool0 −Y축 (브라켓이 옆으로 뻗도록)
+       xyz: 플랜지면이 tool0 원점에 오도록
+     -->
+-    <origin xyz="-0.002 0.0 -0.01" rpy="0 -1.5708 1.5708"/>
++    <!-- 2026-09-09 접촉 실측 보정: 툴 요 0°/180° 2자세 시험에서 42.3 mm 차이 →
++         장착 평행이동 오차 δ_tool0 = (0, -18.4, +13.2) mm 를 반영.
++         원본값: xyz="-0.002 0.0 -0.01"  (백업 .bak-0909-1735)
++         판정: 2자세에서 같은 물체의 base 좌표가 같게 나와야 한다. -->
++    <origin xyz="-0.002 -0.0184 0.0032" rpy="0 -1.5708 1.5708"/>
+   </joint>
+ 
+   <!-- ───────────── RealSense D435 매크로 include ───────────── -->
+-- 
+2.43.0
+

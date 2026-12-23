@@ -1,0 +1,31 @@
+# One P&P motion stage. The web plane names this service, never MoveLine
+# (ADR 0004 decision 1 / tests/test_pnp_domain.py). This worker converts
+# camera poses with frozen `get_current_posx` × hand-eye YAML, derives the
+# stage pose in the robot base frame, and is the only caller of
+# `/robot_control_node/move_line`.
+#
+# stamp (0, 0) is refused: it is not an observation instant, so the TCP
+# that belongs with the image cannot be frozen (ADR 0004).
+#
+# pre_grasp_offset_m is applied along the tool Z of `pose` after the pose is
+# in the base frame. grasp_z_offset_m backs the GRASP target away from the
+# contact plane by the pad-Z travel remaining after pre-close. PLACE /
+# PLACE_ABOVE are refused here while place_pose_mm is null (grasp-only).
+string command_id
+string stage
+string frame_id
+builtin_interfaces/Time stamp
+geometry_msgs/Pose pose
+float32 speed_ratio
+float32 accel_ratio
+uint32 timeout_ms
+float32 pre_grasp_offset_m
+float32 grasp_z_offset_m
+# Camera-optical support contact for this candidate. The worker converts it
+# with the same frozen posx × YAML as `pose` and puts base_link Z on MoveLine.
+# This service does not evaluate WorkspaceBox; the gate is move_line.
+bool has_support_surface
+geometry_msgs/Point support_surface_point
+---
+bool success
+string message

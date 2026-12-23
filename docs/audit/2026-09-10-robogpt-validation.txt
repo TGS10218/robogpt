@@ -1,0 +1,146 @@
+RoboGPT validation, base a8af3543231e09ab59661f2253a236e350980348 + proposed frontend diff
+Python dependencies loaded from the existing local dependency environment; project code uses PYTHONPATH=src.
+Hardware: not connected. OpenAI: QA blocks live calls; adapter tests use loopback.
+
+
+--- qa ---
+BASE: a8af3543231e09ab59661f2253a236e350980348 + proposed diff
+COMMAND: python -m pytest tests/qa/test_robogpt_agent.py tests/qa/test_robogpt_log_contract.py tests/qa/test_robogpt_notifications.py tests/qa/test_robogpt_snapshot.py
+.............................                                            [100%]
+=============================== warnings summary ===============================
+../../607ee40c3e4f/tsafe/venv/lib/python3.12/site-packages/starlette/testclient.py:40
+  /workspace/scratch/607ee40c3e4f/tsafe/venv/lib/python3.12/site-packages/starlette/testclient.py:40: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+29 passed, 1 warning in 0.49s
+
+EXIT: 0
+
+--- related ---
+BASE: a8af3543231e09ab59661f2253a236e350980348 + proposed diff
+COMMAND: python -m pytest tests/test_dialog_turns.py tests/test_openai_tools.py tests/test_openai_chat.py tests/test_robogpt_logger.py tests/test_dialog_conversations.py tests/test_main_ros.py
+........................................................................ [ 87%]
+..........                                                               [100%]
+=============================== warnings summary ===============================
+../../607ee40c3e4f/tsafe/venv/lib/python3.12/site-packages/starlette/testclient.py:40
+  /workspace/scratch/607ee40c3e4f/tsafe/venv/lib/python3.12/site-packages/starlette/testclient.py:40: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+82 passed, 1 warning in 2.93s
+
+EXIT: 0
+
+--- workspace ---
+BASE: a8af3543231e09ab59661f2253a236e350980348 + proposed diff
+COMMAND: python -m pytest tests/qa/test_workspace_gate.py
+.....                                                                    [100%]
+=============================== warnings summary ===============================
+../../607ee40c3e4f/tsafe/venv/lib/python3.12/site-packages/starlette/testclient.py:40
+  /workspace/scratch/607ee40c3e4f/tsafe/venv/lib/python3.12/site-packages/starlette/testclient.py:40: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+5 passed, 1 warning in 0.29s
+
+EXIT: 0
+
+--- frontend ---
+BASE: a8af3543231e09ab59661f2253a236e350980348 + proposed diff
+COMMAND: node node_modules/vitest/vitest.mjs run --maxWorkers=2 --minWorkers=1
+
+ RUN  v2.1.9 /workspace/scratch/bfa8a008cacb/ROKEY_P2_B2/web/frontend
+
+ ✓ lib/telemetry.test.ts (31 tests) 10ms
+ ✓ components/RobotCommandPanel.test.tsx (13 tests) 345ms
+ ✓ components/PickPlacePanel.test.tsx (29 tests) 306ms
+ ✓ test/ControlPage.test.tsx (26 tests) 1795ms
+ ✓ components/RobotSnapshotPanel.test.tsx (19 tests) 64ms
+ ✓ components/RoboGptWorkspace.test.tsx (10 tests) 543ms
+ ✓ components/ChatPanel.test.tsx (11 tests) 347ms
+ ✓ components/RuntimeStopPanel.test.tsx (15 tests) 241ms
+ ✓ lib/pickPlace.test.ts (8 tests) 17ms
+ ✓ components/ReviewQueue.test.tsx (5 tests) 397ms
+ ✓ components/GripResultPanel.test.tsx (15 tests) 71ms
+ ✓ hooks/useTelemetry.test.ts (6 tests) 29ms
+ ✓ lib/commandGate.test.ts (10 tests) 7ms
+ ✓ lib/observationLive.test.ts (7 tests) 5ms
+ ✓ lib/gripResult.test.ts (16 tests) 8ms
+ ✓ lib/situationLog.test.ts (11 tests) 8ms
+ ✓ components/PickPlaceErrorLog.test.tsx (6 tests) 60ms
+ ✓ components/CameraStreamSelection.test.tsx (9 tests) 156ms
+ ✓ lib/graspCandidates.test.ts (16 tests) 6ms
+ ✓ components/TelemetryStatus.test.tsx (4 tests) 61ms
+ ✓ lib/dialogTurn.test.ts (7 tests) 8ms
+ ✓ components/GraspTargetPreview.test.tsx (8 tests) 38ms
+ ✓ components/CameraStream.test.tsx (7 tests) 111ms
+ ✓ components/PickPlaceProgress.test.tsx (9 tests) 115ms
+ ✓ lib/dialogNotice.test.ts (8 tests) 6ms
+ ✓ lib/selection.test.ts (9 tests) 4ms
+ ✓ lib/sharedContract.test.ts (6 tests) 6ms
+ ✓ lib/runtimeStop.test.ts (14 tests) 5ms
+ ✓ components/TokenPanel.test.tsx (8 tests) 124ms
+ ✓ components/Scan3dMapControl.test.tsx (4 tests) 102ms
+ ✓ lib/staleness.test.ts (11 tests) 4ms
+ ✓ components/ObservationLive.test.tsx (2 tests) 39ms
+ ✓ components/BringupPanel.test.tsx (2 tests) 90ms
+ ✓ hooks/useSpeechToText.test.ts (2 tests) 20ms
+ ✓ lib/formatAxes.test.ts (9 tests) 4ms
+ ✓ lib/teachingGate.test.ts (5 tests) 3ms
+ ✓ lib/stalenessPolicy.test.ts (7 tests) 3ms
+ ✓ lib/fieldPresence.test.ts (6 tests) 3ms
+ ✓ components/TeachingAlarm.test.tsx (4 tests) 74ms
+ ✓ test/SettingsPage.test.tsx (1 test) 35ms
+ ✓ components/PracticeTestCommand.test.tsx (1 test) 134ms
+ ✓ lib/geometryDetection.test.ts (3 tests) 3ms
+ ✓ lib/bringup.test.ts (2 tests) 3ms
+ ✓ lib/tokens.test.ts (3 tests) 4ms
+ ✓ components/AppNav.test.tsx (3 tests) 35ms
+ ✓ lib/opsError.test.ts (5 tests) 3ms
+ ✓ components/EmergencyStopButton.test.tsx (1 test) 86ms
+ ✓ components/RoboGPT/SnapshotCard.test.tsx (1 test) 86ms
+ ✓ lib/wakeWord.test.ts (3 tests) 3ms
+ ✓ lib/streamFrame.test.ts (3 tests) 3ms
+ ✓ hooks/useTextToSpeech.test.ts (2 tests) 3ms
+ ✓ lib/stream.test.ts (3 tests) 2ms
+ ✓ components/SceneObservation.test.tsx (1 test) 30ms
+ ✓ lib/bboxOverlay.test.ts (1 test) 2ms
+ ✓ lib/gptHistory.test.ts (1 test) 2ms
+ ✓ lib/buildIdentity.test.ts (1 test) 2ms
+ ✓ lib/appVersion.test.ts (1 test) 2ms
+
+ Test Files  57 passed (57)
+      Tests  431 passed (431)
+   Start at  21:38:59
+   Duration  20.13s (transform 938ms, setup 5.45s, collect 2.00s, tests 5.67s, environment 16.86s, prepare 2.76s)
+
+[33mThe CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.[39m
+
+EXIT: 0
+
+--- typescript ---
+BASE: a8af3543231e09ab59661f2253a236e350980348 + proposed diff
+COMMAND: node node_modules/typescript/bin/tsc --noEmit
+
+EXIT: 0
+
+--- ruff ---
+BASE: a8af3543231e09ab59661f2253a236e350980348 + proposed diff
+COMMAND: /workspace/scratch/607ee40c3e4f/tsafe/venv/bin/ruff check .
+All checks passed!
+
+EXIT: 0
+
+--- format ---
+BASE: a8af3543231e09ab59661f2253a236e350980348 + proposed diff
+COMMAND: /workspace/scratch/607ee40c3e4f/tsafe/venv/bin/ruff format --check .
+310 files already formatted
+
+EXIT: 0
+
+--- architecture ---
+BASE: a8af3543231e09ab59661f2253a236e350980348 + proposed diff
+COMMAND: python scripts/ci/check_architecture_invariants.py
+
+EXIT: 0

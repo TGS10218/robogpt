@@ -1,0 +1,33 @@
+# RealSense D435i 구동 프로파일 단일 소스 (docs/architecture/web-ros.md §2-1, §3).
+#
+# 캘리브레이션 프로파일 = 추론 프로파일 고정 — 이 값이 바뀌면 hand-eye 결과와 depth
+# 좌표가 전부 무효가 되므로 변경은 리뷰 대상이다 (roadmap Phase 4a에서 실기 검증).
+#
+# 사용: ros2 run realsense2_camera realsense2_camera_node --ros-args --params-file <이 파일>
+# 노드 이름이 래퍼 버전에 따라 /camera/camera 또는 /camera 라서 와일드카드로 적용한다(§2-2).
+/**:
+  ros__parameters:
+    rgb_camera:
+      color_profile: "1280x720x30"
+    depth_module:
+      depth_profile: "848x480x30"
+    align_depth:
+      enable: true
+    # `/tf_static` has one owner. The robot URDF already publishes the complete
+    # eye-in-hand chain from tool0 through camera_color_optical_frame. Leaving
+    # the driver's default (`publish_tf: true`) enabled publishes four camera
+    # edges a second time; the recorded 09-08 graph measured a 0.6703 degree
+    # disagreement on camera_link -> camera_color_frame. Disable all driver TF
+    # output so arrival order cannot select different extrinsics.
+    publish_tf: false
+    tf_publish_rate: 0.0
+    pointcloud:
+      # 관측 평면은 압축 이미지만 릴레이한다 — pointcloud는 대역폭만 낭비 (§2-1)
+      enable: false
+    enable_accel: false
+    enable_gyro: false
+    # 09-06 학습장: true 면 기동 시 하드웨어 리셋 → USB 재열거로 컨테이너에 바인딩된
+    # /dev/video-rs-* 노드가 어긋나 healthcheck 실패(도착 점검 기록 2026-09-06_1000, #290).
+    # false 로 두면 재열거 자체가 없다. 인과는 미확정(09-05 는 true 로 세 번 healthy) —
+    # 런타임 복구는 무수신 워치독의 hardware_reset 몫으로 남긴다 (§2-1). 결정: 임재범 09-06.
+    initial_reset: false

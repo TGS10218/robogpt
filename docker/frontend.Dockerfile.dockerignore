@@ -1,0 +1,14 @@
+# Only frontend source and shared contracts enter this build context.
+**
+!web/
+!web/frontend/
+!web/frontend/**
+!shared/
+!shared/**
+!docker/
+!docker/frontend.Dockerfile
+!docker/frontend.Dockerfile.dockerignore
+**/node_modules
+**/.next
+**/.env*
+**/*.tsbuildinfo

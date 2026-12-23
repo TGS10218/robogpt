@@ -1,0 +1,8 @@
+frames=900 over 30s  source_model=yolo26n  model_version=ba841bc0b9bd+pt
+per-frame detections: min=3 max=5 mean=3.54
+same-label overlapping boxes (IoU>0.5) in 14/900 frames
+label          frames  ratio  count  conf mean  conf max  conf min
+bolt              900   1.00    900      0.927     0.949     0.855
+hammer            900   1.00    900      0.942     0.952     0.932
+pliers            900   1.00    914      0.884     0.930     0.508
+screwdriver       471   0.52    471      0.614     0.757     0.500

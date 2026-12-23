@@ -1,0 +1,54 @@
+# RG2 gripper command owned by robot_control_node (Modbus).
+# mode "open": width_m 0.0 means full-stroke open, not "close to 0 mm".
+# force_n is ignored for open. mode "close": width_m is the target opening
+# and force_n is the command force. grip_detected is observed feedback only;
+# callers must not infer it from a successful command. emergency_stop does
+# not open the gripper.
+string MODE_OPEN="open"
+string MODE_CLOSE="close"
+
+string mode
+float32 width_m
+float32 force_n
+---
+# ⚠ A bool that carries two meanings is the defect this response shape exists
+# to avoid, and it showed up four times on 09-08: `final_width_m = 0` read as
+# "closed to 0 mm", `width_matches = false` read as "the widths disagree",
+# `grip_detected = false` read as "nothing is held", and a measured floor of
+# `Δ = 0` read as "there is no noise". Each was really "we did not establish
+# it". A message cannot omit a field, so every judgment here carries its own
+# gate — the same convention as `Detection.has_position`.
+bool success
+
+# The width the caller asked for, echoed. Same units as `final_width_m` and in
+# the same reply, because a screen cannot pair two numbers that arrive
+# separately. For `mode "close"` this is the request's `width_m`.
+# ⚠ This is the width that was ASKED FOR. The opening the gripper actually
+# reaches is quantised in 10 mm steps — '450' and '500' both land at 46.6 mm —
+# and that difference is systematic, not noise. **It has not been measured.**
+# So `width_matches` can be reporting that systematic gap rather than a bad
+# grasp, and a reader who sees `false` must not conclude "the grasp was wrong"
+# without checking which of the two it is. When the offset is measured, whether
+# this field should carry the reachable width instead is a contract decision,
+# not a correction to make quietly here.
+float32 planned_width_m
+
+# The opening read back after the command. `has_measured_width` false means
+# the device gave no reading — NOT that it closed to zero.
+bool has_measured_width
+float32 final_width_m
+
+# Whether the gripper is holding something, as observed. False is "not
+# established", not "proven empty": an object thinner than an empty close
+# (10.0~10.5 mm on this gripper) cannot be told from nothing at all, so a
+# screwdriver shaft at 6~8 mm sits inside that blind spot (queue 47).
+bool grip_detected
+
+# Whether the measured opening matches the planned one. `has_width_verdict`
+# false means no tolerance is configured, so nobody judged — `success` stops
+# covering this the moment `width_matches` exists, because `success=true` with
+# `width_matches=false` would otherwise be ambiguous. The tolerance is a
+# property of the grasp geometry, not of the screen; without it the reply
+# carries both numbers and no verdict.
+bool has_width_verdict
+bool width_matches

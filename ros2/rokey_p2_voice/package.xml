@@ -1,0 +1,24 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>rokey_p2_voice</name>
+  <version>0.1.0</version>
+  <description>Wake word, STT, and intent extraction node skeleton.</description>
+  <maintainer email="l.jaebeom@gmail.com">ROKEY B2</maintainer>
+  <license>TODO</license>
+
+  <depend>rclpy</depend>
+  <depend>std_srvs</depend>
+  <depend>rokey_p2_interfaces</depend>
+
+  <!-- sounddevice and the STT provider SDK are pip packages, not rosdep keys.
+       stt_node imports them lazily so the package builds and the node starts
+       (inert, refusing every listen call with the reason) without them. -->
+
+
+  <test_depend>ament_flake8</test_depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>

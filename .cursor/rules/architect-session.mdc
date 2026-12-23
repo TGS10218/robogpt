@@ -1,0 +1,15 @@
+---
+description: 규격 파일을 고칠 때 구현·QA 테스트 폴더를 건드리지 않는다.
+globs: shared/**/*,TASK.md,.cursor/rules/**
+alwaysApply: false
+---
+
+# Architect scope lockdown
+
+이 파일을 고치는 작업은 **아키텍트 세션**이다.
+
+허용: `shared/`, `TASK.md`, `.cursor/rules/`, `tests/test_shared_http_contract.py`
+
+금지: `src/`, `web/`, `services/`, `tests/qa/`, `package.json`, `tsconfig.json`, `pyproject.toml`
+
+구현을 대신 치지 않는다. 없는 필드를 규격에 몰래 넣지 않는다.

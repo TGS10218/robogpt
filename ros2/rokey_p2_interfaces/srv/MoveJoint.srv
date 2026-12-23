@@ -1,0 +1,14 @@
+# MoveJoint.srv — 6-DOF joint space motion service.
+#
+# > [!WARNING]
+# > 4인 합의 대기: M0609 6축 조인트 공간 제어 인터페이스 계약.
+#
+float64[6] target_deg
+float32 speed_ratio
+float32 accel_ratio
+uint32 timeout_ms
+---
+bool success
+string code
+string message
+builtin_interfaces/Time completed_at

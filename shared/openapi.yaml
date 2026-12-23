@@ -1,0 +1,860 @@
+openapi: 3.0.3
+info:
+  title: ROKEY P2 관제 HTTP
+  version: "1"
+  description: |
+    FE/BE 공통 계약. 여기 없는 경로·필드를 세션이 추가하지 않습니다.
+    인증 헤더: X-Operator-Token (쓰기), X-View-Token (조회; 운영자 토큰도 조회 가능).
+servers:
+  - url: http://127.0.0.1:8000
+paths:
+  /api/health:
+    get:
+      summary: 서버 생존
+      security: []
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+  /api/runtime:
+    get:
+      summary: 관리 작업 상태
+      security: [{ viewToken: [] }, { operatorToken: [] }]
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RuntimeSnapshot"
+        "401":
+          $ref: "#/components/responses/AuthError"
+  /api/robot:
+    get:
+      summary: 관측된 로봇 상태
+      security: [{ viewToken: [] }, { operatorToken: [] }]
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RobotSnapshot"
+        "401":
+          $ref: "#/components/responses/AuthError"
+  /api/robot/commands:
+    post:
+      summary: allowlist 로봇 명령
+      security: [{ operatorToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RobotCommandRequest"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RobotCommandResponse"
+        "401":
+          $ref: "#/components/responses/AuthError"
+        "409":
+          $ref: "#/components/responses/ApiError"
+        "422":
+          $ref: "#/components/responses/ApiError"
+        "503":
+          $ref: "#/components/responses/ApiError"
+  /api/runtime/stop:
+    post:
+      summary: 안전 정지 lifecycle
+      security: [{ operatorToken: [] }]
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RuntimeStopResponse"
+        "401":
+          $ref: "#/components/responses/AuthError"
+        "409":
+          $ref: "#/components/responses/ApiError"
+        "503":
+          $ref: "#/components/responses/ApiError"
+  /api/bringup:
+    get:
+      summary: 관측된 드라이버 스택. last POST가 아님.
+      security: [{ viewToken: [] }, { operatorToken: [] }]
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BringupStatus"
+        "401":
+          $ref: "#/components/responses/AuthError"
+    post:
+      summary: compose robot-driver on/off. RobotCommandKind 아님. 호스트 launch 거부.
+      security: [{ operatorToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BringupRequest"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BringupResponse"
+        "401":
+          $ref: "#/components/responses/AuthError"
+        "409":
+          $ref: "#/components/responses/ApiError"
+        "422":
+          $ref: "#/components/responses/ApiError"
+        "503":
+          $ref: "#/components/responses/ApiError"
+  /api/review-queue:
+    get:
+      summary: 승인 대기 목록
+      security: [{ operatorToken: [] }]
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReviewQueueResponse"
+        "401":
+          $ref: "#/components/responses/AuthError"
+    post:
+      summary: 승인 큐 투입. source는 서버가 박음. emergency_stop은 422.
+      security: [{ operatorToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReviewSubmitRequest"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReviewSubmitResponse"
+        "401":
+          $ref: "#/components/responses/AuthError"
+        "422":
+          $ref: "#/components/responses/ApiError"
+  /api/review-queue/{item_id}/decision:
+    post:
+      summary: 승인 또는 거절. 승인의 실행은 RobotControlService.execute.
+      security: [{ operatorToken: [] }]
+      parameters:
+        - in: path
+          name: item_id
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 128 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReviewDecisionRequest"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReviewDecisionResponse"
+        "401":
+          $ref: "#/components/responses/AuthError"
+        "404":
+          $ref: "#/components/responses/ApiError"
+        "409":
+          $ref: "#/components/responses/ApiError"
+  /api/rules:
+    get:
+      summary: 규칙 저장소 조회
+      security: [{ viewToken: [] }, { operatorToken: [] }]
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RulesResponse"
+        "401":
+          $ref: "#/components/responses/AuthError"
+  /api/stream-session:
+    post:
+      summary: 스트림 쿠키 발급
+      security: [{ operatorToken: [] }]
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StreamSessionResponse"
+        "401":
+          $ref: "#/components/responses/AuthError"
+  /api/ws/telemetry:
+    get:
+      summary: WebSocket 관측 push. 쿼리 티켓 금지. 헤더 또는 첫 프레임 auth.
+      description: |
+        쓰기 경로가 아니다. 클라가 보내는 프레임은 TelemetryAuthFrame 뿐이다.
+        서버 푸시는 TelemetryPayload 만, 주기 기본 0.5s (1~5 Hz). 30 Hz 토픽 직결 금지.
+        인증 실패·침묵은 close 1008. 소켓 끊김은 emergency_stop 이 아니다.
+        stale 은 robot.link=stale 이고 명령은 503 telemetry_stale.
+        rosbridge op · SSE · WS 비디오는 이 경로에 없다.
+      security: [{ viewToken: [] }, { operatorToken: [] }]
+      responses:
+        "101":
+          description: WebSocket upgrade 후 TelemetryPayload JSON
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TelemetryPayload"
+  /api/tasks/pick_and_place:
+    post:
+      summary: Pick & Place 진입. 좌표 없음. chosen_by 없음. motion_profile 생략 시 safe.
+      security: [{ operatorToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PickAndPlaceRequest"
+      responses:
+        "202":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PickAndPlaceAccepted"
+        "401":
+          $ref: "#/components/responses/AuthError"
+        "404":
+          $ref: "#/components/responses/ApiError"
+        "409":
+          $ref: "#/components/responses/ApiError"
+        "422":
+          $ref: "#/components/responses/ApiError"
+        "503":
+          $ref: "#/components/responses/ApiError"
+  /api/tasks/scan_3d_map:
+    post:
+      summary: 4-point 3D map scan. Empty body. Pick & Place body unchanged.
+      description: |
+        202 admits the scan. Progress is TelemetryPayload.runtime, not this body.
+        RuntimeSnapshot.step stays a P&P STEP_ORDER index (integer or null).
+        In progress: status=running, task_id scan_3d_map:*, message=scanning_3d_map.
+        Complete: status=idle, message="3D 맵핑 완료 (N개 오브제 발견)" with observed N.
+        POST /api/tasks/pick_and_place is unchanged ({detection_id} only).
+      security: [{ operatorToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Scan3dMapRequest"
+      responses:
+        "202":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Scan3dMapAccepted"
+        "401":
+          $ref: "#/components/responses/AuthError"
+        "409":
+          $ref: "#/components/responses/ApiError"
+        "422":
+          $ref: "#/components/responses/ApiError"
+        "503":
+          $ref: "#/components/responses/ApiError"
+  /api/dialog/turns:
+    post:
+      summary: 대화 한 턴. 텍스트만. 팔·그리퍼를 이 경로가 움직이지 않음.
+      security: [{ operatorToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DialogTurnRequest"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DialogTurnResponse"
+        "401":
+          $ref: "#/components/responses/AuthError"
+        "422":
+          $ref: "#/components/responses/ApiError"
+        "503":
+          $ref: "#/components/responses/ApiError"
+  /api/dialog/conversations:
+    get:
+      summary: RoboGPT 스레드. 마스터 PC web-api 파일. last POST가 아님.
+      security: [{ operatorToken: [] }]
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DialogConversationsDocument"
+        "401":
+          $ref: "#/components/responses/AuthError"
+        "503":
+          $ref: "#/components/responses/ApiError"
+    put:
+      summary: RoboGPT 스레드 저장. extra key 422.
+      security: [{ operatorToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DialogConversationsDocument"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DialogConversationsDocument"
+        "401":
+          $ref: "#/components/responses/AuthError"
+        "422":
+          $ref: "#/components/responses/ApiError"
+        "503":
+          $ref: "#/components/responses/ApiError"
+  /api/delivery/start:
+    post:
+      summary: 물품 전달 작업 시작. 10단계 시퀀스 비동기 실행.
+      security: [{ operatorToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DeliveryStartRequest"
+      responses:
+        "202":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeliveryStartResponse"
+        "401":
+          $ref: "#/components/responses/AuthError"
+        "409":
+          $ref: "#/components/responses/ApiError"
+        "422":
+          $ref: "#/components/responses/ApiError"
+        "503":
+          $ref: "#/components/responses/ApiError"
+  /api/delivery/status:
+    get:
+      summary: 물품 전달 진행 상태 조회.
+      security: [{ viewToken: [] }, { operatorToken: [] }]
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeliveryStatusResponse"
+        "401":
+          $ref: "#/components/responses/AuthError"
+        "503":
+          $ref: "#/components/responses/ApiError"
+components:
+  securitySchemes:
+    operatorToken:
+      type: apiKey
+      in: header
+      name: X-Operator-Token
+    viewToken:
+      type: apiKey
+      in: header
+      name: X-View-Token
+  responses:
+    AuthError:
+      description: 인증 실패
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiErrorBody"
+    ApiError:
+      description: 거절 또는 충돌
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiErrorBody"
+  schemas:
+    HealthResponse:
+      type: object
+      required: [ok]
+      additionalProperties: false
+      properties:
+        ok: { type: boolean, enum: [true] }
+    ApiErrorBody:
+      type: object
+      additionalProperties: true
+      properties:
+        ok: { type: boolean, enum: [false] }
+        code: { type: string }
+        message: { type: string }
+        auth: { type: string }
+        detail: {}
+    RobotCommandRequest:
+      type: object
+      required: [command_id, kind]
+      additionalProperties: false
+      properties:
+        command_id: { type: string }
+        kind:
+          type: string
+          enum: [home, jog, stop, gripper_open, emergency_stop]
+        axis:
+          type: string
+          enum: [x, y, z, rx, ry, rz]
+        distance: { type: number }
+        speed_ratio: { type: number }
+    RobotCommandResponse:
+      type: object
+      required: [ok, command_id, message]
+      additionalProperties: false
+      properties:
+        ok: { type: boolean, enum: [true] }
+        command_id: { type: string }
+        message: { type: string }
+    BringupRequest:
+      type: object
+      required: [action]
+      additionalProperties: false
+      properties:
+        action:
+          type: string
+          enum: [on, off]
+          description: compose robot-driver only. Not a RobotCommandKind.
+    BringupResponse:
+      type: object
+      required: [ok, action, message]
+      additionalProperties: false
+      properties:
+        ok: { type: boolean, enum: [true] }
+        action: { type: string, enum: [on, off] }
+        message: { type: string }
+    BringupStatus:
+      type: object
+      required: [running, managed, container_running, detail]
+      additionalProperties: false
+      properties:
+        running: { type: boolean, description: robot.link is connected }
+        managed: { type: boolean, description: compose robot-driver container exists }
+        container_running: { type: boolean, nullable: true }
+        detail: { type: string }
+    RobotSnapshot:
+      type: object
+      additionalProperties: false
+      required:
+        [link, motion, robot_state, tcp_mm_deg, joints_deg, observed_at, revision, detail]
+      properties:
+        link:
+          type: string
+          enum: [disconnected, connected, stale, error]
+        motion:
+          type: string
+          enum: [unknown, idle, moving, stopped]
+        robot_state: { type: integer, nullable: true, minimum: 0, maximum: 15 }
+        tcp_mm_deg:
+          oneOf:
+            - type: array
+              minItems: 6
+              maxItems: 6
+              items: { type: number }
+            - type: "null"
+        joints_deg:
+          oneOf:
+            - type: array
+              minItems: 6
+              maxItems: 6
+              items: { type: number }
+            - type: "null"
+        observed_at: { type: string, nullable: true }
+        revision: { type: integer, minimum: 0 }
+        detail: { type: string }
+    RuntimeSnapshot:
+      type: object
+      additionalProperties: false
+      required: [status, task_id, step, message, revision]
+      properties:
+        status:
+          type: string
+          enum: [idle, running, stopping, failed]
+        task_id: { type: string, nullable: true }
+        step: { type: integer, nullable: true }
+        message: { type: string }
+        revision: { type: integer, minimum: 0 }
+    RuntimeStopResponse:
+      type: object
+      required: [ok, code, message, worker_stopped, task_id, step]
+      properties:
+        ok: { type: boolean }
+        code:
+          type: string
+          enum:
+            [
+              stopped,
+              already_idle,
+              emergency_stop_failed,
+              unmanaged_worker,
+              worker_stop_failed,
+              stop_timeout,
+            ]
+        message: { type: string }
+        worker_stopped: { type: boolean }
+        task_id: { type: string, nullable: true }
+        step: { type: integer, nullable: true }
+    ReviewSubmitRequest:
+      type: object
+      required: [command, summary]
+      additionalProperties: false
+      properties:
+        command:
+          $ref: "#/components/schemas/RobotCommandRequest"
+        summary: { type: string }
+        reasons:
+          type: array
+          items: { type: string }
+    ReviewQueueItem:
+      type: object
+      required:
+        [
+          item_id,
+          status,
+          command,
+          source,
+          summary,
+          reasons,
+          created_at,
+          updated_at,
+          last_error,
+          execution_message,
+        ]
+      properties:
+        item_id: { type: string }
+        status:
+          type: string
+          enum: [needs_review, needs_reconfirm, accepted, executed, rejected]
+        command:
+          $ref: "#/components/schemas/RobotCommandRequest"
+        source: { type: string }
+        summary: { type: string }
+        reasons:
+          type: array
+          items: { type: string }
+        created_at: { type: string }
+        updated_at: { type: string }
+        last_error: { type: string, nullable: true }
+        execution_message: { type: string, nullable: true }
+    ReviewQueueResponse:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/ReviewQueueItem"
+    ReviewSubmitResponse:
+      type: object
+      required: [ok, item]
+      properties:
+        ok: { type: boolean, enum: [true] }
+        item:
+          $ref: "#/components/schemas/ReviewQueueItem"
+    ReviewDecisionRequest:
+      type: object
+      required: [decision]
+      additionalProperties: false
+      properties:
+        decision:
+          type: string
+          enum: [approve, reject]
+    ReviewDecisionResponse:
+      type: object
+      required: [ok, item]
+      properties:
+        ok: { type: boolean, enum: [true] }
+        item:
+          $ref: "#/components/schemas/ReviewQueueItem"
+    StoredRule:
+      type: object
+      required: [rule_id, kind, content, source, enabled, created_at, updated_at]
+      properties:
+        rule_id: { type: string }
+        kind: { type: string }
+        content: { type: string }
+        source: { type: string }
+        enabled: { type: boolean }
+        created_at: { type: string }
+        updated_at: { type: string }
+    RulesResponse:
+      type: object
+      required: [rules]
+      properties:
+        rules:
+          type: array
+          items:
+            $ref: "#/components/schemas/StoredRule"
+    StreamSessionResponse:
+      type: object
+      required: [ok, cookie, expires_at, max_age_seconds]
+      properties:
+        ok: { type: boolean, enum: [true] }
+        cookie: { type: string }
+        expires_at: { type: string }
+        max_age_seconds: { type: integer, minimum: 1 }
+    PickAndPlaceRequest:
+      type: object
+      required: [detection_id]
+      additionalProperties: false
+      properties:
+        detection_id: { type: string, minLength: 1 }
+        motion_profile:
+          type: string
+          enum: [safe, fly_in]
+          default: safe
+          description: >
+            safe is SAFE_STEP (default). fly_in is CONTINUOUS_FLY_IN
+            (PRE_CLOSE during APPROACH travel). Not a pose.
+    PickAndPlaceAccepted:
+      type: object
+      required: [task_id]
+      additionalProperties: false
+      properties:
+        task_id: { type: string }
+    Scan3dMapRequest:
+      type: object
+      additionalProperties: false
+      properties: {}
+      description: Empty object. Extra keys 422. Coordinates and labels are forbidden.
+    Scan3dMapAccepted:
+      type: object
+      required: [task_id]
+      additionalProperties: false
+      properties:
+        task_id: { type: string }
+    DialogTurnRequest:
+      type: object
+      required: [text]
+      additionalProperties: false
+      properties:
+        text: { type: string, minLength: 1, maxLength: 2000 }
+    DialogIntentSlot:
+      type: object
+      required: [name, value]
+      additionalProperties: false
+      properties:
+        name: { type: string, minLength: 1, maxLength: 64 }
+        value: { type: string, minLength: 1, maxLength: 256 }
+    DialogTurnResponse:
+      type: object
+      required:
+        [
+          turn_id,
+          transcript_id,
+          text,
+          intent_status,
+          action,
+          slots,
+          reasons,
+          confidence,
+          review_item_id,
+          assistant_text,
+        ]
+      additionalProperties: false
+      properties:
+        turn_id: { type: string, minLength: 1, maxLength: 128 }
+        transcript_id: { type: string, minLength: 1, maxLength: 128 }
+        text: { type: string, maxLength: 2000 }
+        intent_status: { type: string, enum: [accepted, needs_review] }
+        action: { type: string, minLength: 1, maxLength: 64 }
+        slots:
+          type: array
+          items:
+            $ref: "#/components/schemas/DialogIntentSlot"
+        reasons:
+          type: array
+          items: { type: string }
+        confidence: { type: number, minimum: 0, maximum: 1 }
+        review_item_id: { type: string, nullable: true, maxLength: 128 }
+        assistant_text: { type: string, maxLength: 8000 }
+    DialogConversationLine:
+      type: object
+      required: [id, role, text]
+      additionalProperties: false
+      properties:
+        id: { type: string }
+        role: { type: string, enum: [operator, assistant] }
+        text: { type: string, maxLength: 8000 }
+    DialogConversationItem:
+      type: object
+      required: [id, title, updated_at, lines]
+      additionalProperties: false
+      properties:
+        id: { type: string }
+        title: { type: string }
+        updated_at: { type: integer, minimum: 0 }
+        lines:
+          type: array
+          items:
+            $ref: "#/components/schemas/DialogConversationLine"
+    DialogConversationsDocument:
+      type: object
+      required: [conversations]
+      additionalProperties: false
+      properties:
+        conversations:
+          type: array
+          items:
+            $ref: "#/components/schemas/DialogConversationItem"
+    GraspChosen:
+      type: object
+      required: [detection_id, label, strategy, width_m, quality, semantic_part]
+      additionalProperties: false
+      properties:
+        detection_id: { type: string, minLength: 1, maxLength: 128 }
+        label: { type: string, maxLength: 64 }
+        strategy: { type: string, maxLength: 64 }
+        width_m: { type: number, minimum: 0 }
+        quality: { type: number, minimum: 0, maximum: 1 }
+        semantic_part: { type: string, maxLength: 64 }
+    GraspObservation:
+      type: object
+      required:
+        [
+          status,
+          attempt,
+          attempt_budget,
+          force_n,
+          last_error_code,
+          last_error_message,
+          chosen,
+        ]
+      additionalProperties: false
+      properties:
+        status: { type: string, enum: [absent, empty, ready] }
+        attempt: { type: integer, minimum: 0 }
+        attempt_budget: { type: integer, minimum: 0 }
+        force_n:
+          oneOf:
+            - type: number
+            - type: "null"
+        last_error_code: { type: string }
+        last_error_message: { type: string }
+        chosen:
+          oneOf:
+            - $ref: "#/components/schemas/GraspChosen"
+            - type: "null"
+    TelemetryPoint:
+      type: object
+      required: [x, y, z]
+      additionalProperties: false
+      properties:
+        x: { type: number }
+        y: { type: number }
+        z: { type: number }
+    TelemetryDetection:
+      type: object
+      required: [detection_id, label, confidence, x, y, width, height, has_position]
+      additionalProperties: false
+      properties:
+        detection_id: { type: string }
+        label: { type: string }
+        confidence: { type: number }
+        x: { type: number }
+        y: { type: number }
+        width: { type: number }
+        height: { type: number }
+        has_position: { type: boolean }
+        position:
+          $ref: "#/components/schemas/TelemetryPoint"
+    TelemetryDetections:
+      type: object
+      required: [header, source_model, model_version, detections]
+      additionalProperties: false
+      properties:
+        header:
+          type: object
+          required: [stamp, frame_id]
+          additionalProperties: false
+          properties:
+            stamp:
+              type: object
+              required: [sec, nanosec]
+              additionalProperties: false
+              properties:
+                sec: { type: integer, minimum: 0 }
+                nanosec: { type: integer, minimum: 0, maximum: 999999999 }
+            frame_id: { type: string }
+        source_model: { type: string }
+        model_version: { type: string }
+        detections:
+          type: array
+          items:
+            $ref: "#/components/schemas/TelemetryDetection"
+    TelemetryAuthFrame:
+      type: object
+      required: [type]
+      additionalProperties: false
+      properties:
+        type: { type: string, enum: [auth] }
+        view_token: { type: string }
+        operator_token: { type: string }
+    TelemetryPayload:
+      type: object
+      required: [revision, runtime, robot]
+      additionalProperties: false
+      properties:
+        revision: { type: integer, minimum: 1 }
+        runtime:
+          $ref: "#/components/schemas/RuntimeSnapshot"
+        robot:
+          $ref: "#/components/schemas/RobotSnapshot"
+        detections:
+          oneOf:
+            - $ref: "#/components/schemas/TelemetryDetections"
+            - type: "null"
+        grasp:
+          oneOf:
+            - $ref: "#/components/schemas/GraspObservation"
+            - type: "null"
+    DeliveryStartRequest:
+      type: object
+      required: [target_item]
+      additionalProperties: false
+      properties:
+        target_item: { type: string }
+    DeliveryStartResponse:
+      type: object
+      required: [ok, task_id, target_item, status]
+      additionalProperties: false
+      properties:
+        ok: { type: boolean, enum: [true] }
+        task_id: { type: string }
+        target_item: { type: string }
+        status: { type: string }
+    DeliveryStatusResponse:
+      type: object
+      required: [status, step, target_item]
+      additionalProperties: false
+      properties:
+        status: { type: string }
+        step: { type: string }
+        target_item: { type: string }
+        error_message:
+          oneOf:
+            - type: string
+            - type: "null"

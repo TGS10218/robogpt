@@ -1,0 +1,14 @@
+# Grasp-planning request, separate from GetDetectionPose (perception).
+# detection_id selects one instance; empty falls back to label matching.
+# Zero or two-or-more label matches are success=false (do not pick arbitrarily).
+# max_candidates 0 uses the server default. candidates are quality descending.
+# v1 strategy tag is "geometry-1d-pca-rg2". No approach_pose in the response.
+string detection_id
+string label
+float32 max_age_ms
+uint8 max_candidates
+---
+bool success
+string message
+GraspCandidate[] candidates
+string trace

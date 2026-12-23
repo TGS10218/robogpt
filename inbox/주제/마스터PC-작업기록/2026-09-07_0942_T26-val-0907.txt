@@ -1,0 +1,61 @@
+Ultralytics 8.4.137 🚀 Python-3.12.3 torch-2.11.0+cu128 CUDA:0 (NVIDIA GeForce RTX 4060 Laptop GPU, 7808MiB)
+YOLO26n summary (fused): 122 layers, 2,376,201 parameters, 0 gradients, 5.3 GFLOPs
+val: Fast image access ✅ (ping: 0.0±0.0 ms, read: 8099.2±1554.1 MB/s, size: 226.8 KB)
+val: /yolo_train/data_test_0907/test/images/1000008820_jpg.rf.cd38bc79db9e0113326894d2ea8b980b.jpg: ignoring corrupt image/label: labels mix segment and detection rows
+val: /yolo_train/data_test_0907/test/images/1000008822_jpg.rf.e479bd4303b1c40548f2307417649f5a.jpg: ignoring corrupt image/label: labels mix segment and detection rows
+val: /yolo_train/data_test_0907/test/images/1000008825_jpg.rf.b2a9699a3eae5a8e36ebfc87fd857b85.jpg: ignoring corrupt image/label: labels mix segment and detection rows
+val: /yolo_train/data_test_0907/test/images/1000008827_jpg.rf.8c00ac5b7c66161ae49604a689513fe9.jpg: ignoring corrupt image/label: labels mix segment and detection rows
+val: /yolo_train/data_test_0907/test/images/1000008828_jpg.rf.50ec1a0e7ac058ecefbef7e72272f5e8.jpg: ignoring corrupt image/label: labels mix segment and detection rows
+val: /yolo_train/data_test_0907/test/images/1000008830_jpg.rf.cbbb791bba2b7d79250b437d77ff37cf.jpg: ignoring corrupt image/label: labels mix segment and detection rows
+val: /yolo_train/data_test_0907/test/images/1000008831_jpg.rf.3a15ad57f32ef5eb5e83b5da3dd1b530.jpg: ignoring corrupt image/label: labels mix segment and detection rows
+val: /yolo_train/data_test_0907/test/images/1000008832_jpg.rf.528de9f15bea09fea63cf3c8a8a25c49.jpg: ignoring corrupt image/label: labels mix segment and detection rows
+val: /yolo_train/data_test_0907/test/images/1000008833_jpg.rf.04c6c661f45c8248b14bd09312fe398b.jpg: ignoring corrupt image/label: labels mix segment and detection rows
+val: /yolo_train/data_test_0907/test/images/1000008834_jpg.rf.0905865663aff0db1331eb9bb0b98f0c.jpg: ignoring corrupt image/label: labels mix segment and detection rows
+val: /yolo_train/data_test_0907/test/images/1000008835_jpg.rf.b4220bde8ff25b835f763eded1b3d813.jpg: ignoring corrupt image/label: labels mix segment and detection rows
+val: /yolo_train/data_test_0907/test/images/1000008837_jpg.rf.629688ccc905e6a1d84a94fe1e5f7b83.jpg: ignoring corrupt image/label: labels mix segment and detection rows
+val: /yolo_train/data_test_0907/test/images/1000008838_jpg.rf.a6dfb1da3d9fef7d4a4b12a7401f97e0.jpg: ignoring corrupt image/label: labels mix segment and detection rows
+val: /yolo_train/data_test_0907/test/images/1000008839_jpg.rf.a7f55b2b2b1add3ee0760545047ad0fd.jpg: ignoring corrupt image/label: labels mix segment and detection rows
+val: /yolo_train/data_test_0907/test/images/1000008840_jpg.rf.ebec457871e44d897242cdd14c85d5ca.jpg: ignoring corrupt image/label: labels mix segment and detection rows
+val: /yolo_train/data_test_0907/test/images/1000008841_jpg.rf.ea64feb8049c1326d322353962699998.jpg: ignoring corrupt image/label: labels mix segment and detection rows
+val: /yolo_train/data_test_0907/test/images/1000008843_jpg.rf.26994479511ac3c57effd5df708f4a16.jpg: ignoring corrupt image/label: labels mix segment and detection rows
+val: /yolo_train/data_test_0907/test/images/1000008844_jpg.rf.e3004ba08495877f4dba2fd55b6ae0e0.jpg: ignoring corrupt image/label: labels mix segment and detection rows
+val: /yolo_train/data_test_0907/test/images/1000008845_jpg.rf.f2c5f462119334036eb67cb806b26363.jpg: ignoring corrupt image/label: labels mix segment and detection rows
+val: /yolo_train/data_test_0907/test/images/1000008846_jpg.rf.00074863ddd745f55ccd973847947f56.jpg: ignoring corrupt image/label: labels mix segment and detection rows
+val: /yolo_train/data_test_0907/test/images/1000008847_jpg.rf.f2b420d3aa8c55aa25dc0d7bdb4363ff.jpg: ignoring corrupt image/label: labels mix segment and detection rows
+val: /yolo_train/data_test_0907/test/images/1000008848_jpg.rf.2e714b2009c0a1560929fca055805120.jpg: ignoring corrupt image/label: labels mix segment and detection rows
+val: /yolo_train/data_test_0907/test/images/1000008849_jpg.rf.b47eaf8f2fb60a12b76356e701881a77.jpg: ignoring corrupt image/label: labels mix segment and detection rows
+val: /yolo_train/data_test_0907/test/images/1000008850_jpg.rf.687baf3b62ed3896178f9e723a6a6ece.jpg: ignoring corrupt image/label: labels mix segment and detection rows
+val: /yolo_train/data_test_0907/test/images/1000008852_jpg.rf.7cd04411ea8336db850772f93119542c.jpg: ignoring corrupt image/label: labels mix segment and detection rows
+val: /yolo_train/data_test_0907/test/images/1000008853_jpg.rf.04e8a1f7fec665e4846854cea95f7921.jpg: ignoring corrupt image/label: labels mix segment and detection rows
+val: /yolo_train/data_test_0907/test/images/1000008854_jpg.rf.6fd331a45db8522e8063c3facd723c6e.jpg: ignoring corrupt image/label: labels mix segment and detection rows
+val: /yolo_train/data_test_0907/test/images/1000008855_jpg.rf.9de358d3afae4010497291d00bc76557.jpg: ignoring corrupt image/label: labels mix segment and detection rows
+val: /yolo_train/data_test_0907/test/images/1000008856_jpg.rf.37cbf9c721d0925576d576e91d147923.jpg: ignoring corrupt image/label: labels mix segment and detection rows
+val: /yolo_train/data_test_0907/test/images/1000008857_jpg.rf.782029482a5b6814c7357ea1ab79dd00.jpg: ignoring corrupt image/label: labels mix segment and detection rows
+val: /yolo_train/data_test_0907/test/images/1000008858_jpg.rf.a3543beb028420c9938b1c657ff51dd2.jpg: ignoring corrupt image/label: labels mix segment and detection rows
+val: /yolo_train/data_test_0907/test/images/1000008859_jpg.rf.7908281b28f004bc1fe332eb697611d8.jpg: ignoring corrupt image/label: labels mix segment and detection rows
+val: /yolo_train/data_test_0907/test/images/1000008862_jpg.rf.49318ecf7e887a360fff205010cebd32.jpg: ignoring corrupt image/label: labels mix segment and detection rows
+val: /yolo_train/data_test_0907/test/images/1000008864_jpg.rf.7e186ae3b504275049edeab55888db2f.jpg: ignoring corrupt image/label: labels mix segment and detection rows
+val: /yolo_train/data_test_0907/test/images/1000008866_jpg.rf.4a2c888bd863acfeb93810de26705a19.jpg: ignoring corrupt image/label: labels mix segment and detection rows
+val: /yolo_train/data_test_0907/test/images/1000008867_jpg.rf.8382dd6e19ca898e7bb90ef6950c8a47.jpg: ignoring corrupt image/label: labels mix segment and detection rows
+val: /yolo_train/data_test_0907/test/images/1000008869_jpg.rf.46576ea34aec041b67472f2e16c7a737.jpg: ignoring corrupt image/label: labels mix segment and detection rows
+val: /yolo_train/data_test_0907/test/images/1000008870_jpg.rf.c1b771fb4e21ccfdcb382f8477cf4089.jpg: ignoring corrupt image/label: labels mix segment and detection rows
+val: /yolo_train/data_test_0907/test/images/1000008871_jpg.rf.e0d701c17ccb04868a49405e8e3eb031.jpg: ignoring corrupt image/label: labels mix segment and detection rows
+val: /yolo_train/data_test_0907/test/images/1000008872_jpg.rf.24f562a3766af34c50740e326d0caa58.jpg: ignoring corrupt image/label: labels mix segment and detection rows
+val: /yolo_train/data_test_0907/test/images/1000008873_jpg.rf.8614336e163c67e0002126b45064b6e9.jpg: ignoring corrupt image/label: labels mix segment and detection rows
+val: /yolo_train/data_test_0907/test/images/1000008874_jpg.rf.ec23fc2665f2619703095b70fea3d43c.jpg: ignoring corrupt image/label: labels mix segment and detection rows
+val: /yolo_train/data_test_0907/test/images/1000008875_jpg.rf.0f02d4c88456aeff4650bfeb62fec1ae.jpg: ignoring corrupt image/label: labels mix segment and detection rows
+val: /yolo_train/data_test_0907/test/images/1000008876_jpg.rf.74958e6ca7adc25992285d156354dacd.jpg: ignoring corrupt image/label: labels mix segment and detection rows
+val: /yolo_train/data_test_0907/test/images/1000008877_jpg.rf.464a859152898824db898f704deb3332.jpg: ignoring corrupt image/label: labels mix segment and detection rows
+val: New cache created: /yolo_train/data_test_0907/test/labels.cache
+WARNING ⚠️ Box and segment counts should be equal, but got len(segments) = 12, len(boxes) = 28. To resolve this only boxes will be used and all segments will be removed. To avoid this please supply either a detect or segment dataset, not a detect-segment mixed dataset.
+                   all         13         28      0.889      0.813      0.906      0.786
+                  bolt          2          2      0.937          1      0.995      0.795
+                hammer          4          4      0.394          1      0.995      0.928
+         monkeyspanner          4          4          1      0.545      0.995      0.885
+                  nail          4          4      0.989          1      0.995      0.727
+                pliers          2          2      0.938          1      0.995      0.945
+           screwdriver          4          4      0.967          1      0.995      0.846
+                wrench          8          8          1      0.146      0.375      0.375
+Speed: 2.0ms preprocess, 7.1ms inference, 0.0ms loss, 0.0ms postprocess per image
+Results saved to /runs/detect/val
+mAP50 0.9064285714285714 mAP50-95 0.7858928571428572

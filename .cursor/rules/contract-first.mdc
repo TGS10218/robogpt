@@ -1,0 +1,21 @@
+---
+description: HTTP 계약은 shared/ 가 SSOT. 구현 세션은 규격 없이 필드를 만들지 않는다.
+alwaysApply: true
+---
+
+# Contract-First
+
+세션은 넷이다. 제목 괄호가 역할이다: 아키 · 백엔 · 프론 · QA. 저장소 호칭은
+커서(배경 에이전트).
+
+- HTTP DTO·경로의 단일 진실은 `shared/types.ts` 와 `shared/openapi.yaml` 이다. Prisma 는 이 저장소에 없다.
+- ROS `.msg`/`.srv` 필드의 단일 진실은 `ros2/rokey_p2_interfaces/` 와
+  `tests/test_ros_interfaces.py` 이다. 세 층 인덱스는
+  `docs/architecture/system_interfaces.md`. 아키텍트는 HTTP 규격과 인덱스를
+  박고, IDL 필드를 구현 세션이 발명하지 않게 한다. `.srv` 를 바꾸려면 잠금
+  테스트를 같은 PR 에 넣는 **규격 PR** 이 먼저다.
+- 백엔드(`src/rokey_p2`)와 프론트엔드(`web/frontend`)와 QA(`tests/qa`)를 **동시에** 돌리려면 아키텍트가 HTTP 두 파일을 먼저 박아 둔 뒤에만 시작한다. 규격 PR 이 없으면 병렬 세션을 열지 않는다.
+- 규격에 없는 필드·경로·상태 코드를 **구현에서 발명하지 않는다.** 필요하면 `shared/` 를 고치는 PR 을 먼저 연다. ROS 필드는 `shared/` 에 복제해 키를 늘리지 않는다.
+- `package.json`, `tsconfig.json`, `pyproject.toml` 은 규격 작업의 기본 범위가 아니다. 의존성 추가는 별도 티켓이다.
+
+세션별 폴더 잠금은 `TASK.md` 와 glob 규칙을 따른다. **역할 전용 alwaysApply 잠금을 같은 브랜치에 동시에 두지 않는다.** 세션을 열 때 `TASK.md` 의 자기 역할 붙여넣기 문장만 시스템 프롬프트에 넣는다.

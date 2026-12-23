@@ -1,0 +1,1477 @@
+:root {
+  color: #102027;
+  background: #f4f1ea;
+  font-family: "IBM Plex Sans", "Noto Sans KR", sans-serif;
+  line-height: 1.45;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+.page {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 1.5rem;
+  display: grid;
+  gap: 1rem;
+}
+
+.page-gpt {
+  height: 100vh;
+  grid-template-rows: auto auto minmax(0, 1fr);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.practice-halt {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #f4f1ea;
+  padding: 0.35rem 0;
+}
+
+.observation-live {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0 0 0.75rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid #d7d0c4;
+  border-radius: 12px;
+  background: #fff;
+}
+.observation-live-heading { font-size: 0.95rem; margin: 0; }
+.observation-live-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.observation-live-chip {
+  display: grid;
+  grid-template-columns: auto auto;
+  column-gap: 0.4rem;
+  padding: 0.25rem 0.55rem;
+  border-radius: 8px;
+  border: 1px solid #d7d0c4;
+  font-size: 0.78rem;
+  background: #f3f1ec;
+}
+.observation-live-chip[data-kind="up"] { background: #e7f4ea; border-color: #3e8a55; }
+.observation-live-chip[data-kind="down"] { background: #fde8e8; border-color: #d45d5d; }
+.observation-live-chip[data-kind="stale"] { background: #fff4d6; border-color: #c9a227; }
+.observation-live-chip[data-kind="unread"] { background: #eef2f6; border-color: #8a96a3; }
+.observation-live-chip[data-kind="absent"] { background: #fff4d6; border-color: #c9a227; }
+.observation-live-chip[data-kind="unwired"] { background: #f3f1ec; border-color: #c5c0b7; color: #5c574e; }
+.observation-live-label { font-weight: 600; }
+.observation-live-kind { color: #5c574e; }
+.observation-live-detail {
+  grid-column: 1 / -1;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  overflow-wrap: anywhere;
+}
+
+.motion-profile {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  margin: 0.75rem 0 0;
+  border: 1px solid #d5d0c6;
+  padding: 0.5rem 0.75rem;
+}
+
+.motion-profile legend {
+  padding: 0 0.35rem;
+}
+
+.motion-profile label {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.scan-3d-map {
+  margin: 0.75rem 0 0;
+  padding: 0.75rem;
+  border: 1px solid #1f4b5e;
+  border-radius: 8px;
+  background: #eef6f8;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.scan-3d-map-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.scan-3d-map-heading {
+  font-size: 1rem;
+  margin: 0;
+}
+
+.scan-3d-map-button {
+  min-height: 44px;
+  font-weight: 700;
+  padding: 0.4rem 0.9rem;
+}
+
+.halt-runtime {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+
+.stop-button-compact {
+  width: auto;
+  min-width: 10rem;
+  min-height: 44px;
+  font-size: 0.95rem;
+  padding: 0 0.9rem;
+}
+
+.halt-runtime .stop-physical {
+  flex: 1 1 16rem;
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.app-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  align-items: center;
+  border-bottom: 1px solid #d7d0c4;
+  padding-bottom: 0.75rem;
+}
+
+.app-nav-brand {
+  margin: 0;
+  font-weight: 700;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.app-version {
+  font-family: ui-monospace, "IBM Plex Mono", monospace;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #3f3b36;
+}
+
+.app-build-id {
+  font-family: ui-monospace, "IBM Plex Mono", monospace;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: #5c574e;
+}
+
+.app-nav ul {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+}
+
+.app-nav a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  padding: 0 0.75rem;
+  font-weight: 600;
+  color: inherit;
+}
+
+.app-nav a[aria-current="page"] {
+  text-decoration: underline;
+}
+
+.app-nav li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.gpt-shell {
+  display: grid;
+  grid-template-columns: minmax(180px, 240px) minmax(0, 1fr);
+  gap: 1rem;
+  min-height: 0;
+  height: 100%;
+  align-items: stretch;
+}
+
+.gpt-sidebar {
+  display: grid;
+  align-content: start;
+  gap: 0.5rem;
+  border-right: 1px solid #d7d0c4;
+  padding-right: 0.75rem;
+}
+
+.gpt-history {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.25rem;
+}
+
+.gpt-history-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.25rem;
+  align-items: stretch;
+}
+
+.gpt-history button {
+  text-align: left;
+  min-height: 44px;
+}
+
+.gpt-history-delete {
+  width: auto;
+  min-width: 44px;
+}
+
+.gpt-history button[data-active="true"] {
+  font-weight: 700;
+}
+
+.gpt-main {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.gpt-control-head {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.gpt-control-head h2 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.gpt-control-badge {
+  margin: 0;
+  padding: 0.2rem 0.55rem;
+  border: 1px solid #d7d0c4;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  background: #fff;
+  justify-self: start;
+}
+
+.gpt-control-badge[data-token-ready="true"] {
+  border-color: #16a766;
+  color: #0f766e;
+}
+
+.gpt-thread {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  align-content: start;
+  gap: 0.75rem;
+  min-height: 0;
+  overflow: auto;
+}
+
+.gpt-line {
+  max-width: 42rem;
+  padding: 0.65rem 0.8rem;
+  border-radius: 10px;
+  border: 1px solid #d7d0c4;
+  background: #fff;
+}
+
+.gpt-line[data-role="operator"] {
+  justify-self: end;
+  background: #e8f2f0;
+}
+
+.gpt-line[data-role="assistant"] {
+  justify-self: start;
+  max-width: none;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  border-radius: 0;
+}
+
+.gpt-line[data-role="assistant"] .gpt-line-role {
+  display: none;
+}
+
+.gpt-line-role {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+}
+
+.gpt-line-text {
+  margin: 0;
+}
+
+.gpt-line-text[data-notice="tier1"] {
+  color: #16a766;
+  font-weight: 700;
+  font-size: 1rem;
+  background: #ecfdf5;
+  padding: 0.5rem;
+  border-radius: 0.5rem;
+  border: 1px solid #a7f3d0;
+}
+
+.gpt-line-text[data-notice="tier2"] {
+  color: #6b7280;
+  font-weight: 400;
+  font-size: 0.875rem;
+}
+
+.gpt-cockpit {
+  display: grid;
+  grid-template-columns: minmax(0, 45fr) minmax(0, 55fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 1rem;
+  min-height: 0;
+  height: 100%;
+  align-items: stretch;
+}
+
+.gpt-halt {
+  grid-column: 1 / -1;
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  justify-content: flex-end;
+  background: #f4f1ea;
+  padding: 0.2rem 0;
+}
+
+.gpt-stream {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 0.75rem;
+  min-width: 0;
+  min-height: 0;
+}
+
+.gpt-stream-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #f4f1ea;
+  padding: 0.2rem 0;
+}
+
+.gpt-stream-toolbar h2 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.gpt-stream-badge {
+  margin: 0;
+  padding: 0.2rem 0.55rem;
+  border: 1px solid #d7d0c4;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  background: #fff;
+}
+
+.gpt-stream .camera-stream {
+  min-height: 0;
+}
+
+.gpt-compose[data-listening="true"] textarea {
+  border-color: #16a766;
+  animation: gpt-listen-pulse 1.2s ease-out infinite;
+}
+
+.gpt-listen-badge {
+  margin: 0;
+  font-weight: 700;
+  color: #16a766;
+}
+
+.gpt-compose-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.gpt-mic {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.gpt-mic[aria-pressed="true"] {
+  border-color: #16a766;
+  color: #16a766;
+}
+
+.gpt-snapshot-thumb {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  width: min(100%, 20rem);
+  margin: 0 0 0.5rem;
+}
+
+.gpt-snapshot-frame {
+  position: relative;
+  display: block;
+  border: 1px solid #d7d0c4;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #111;
+}
+
+.gpt-snapshot-frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.gpt-snapshot-bbox {
+  position: absolute;
+  border: 2px solid #16a766;
+  box-sizing: border-box;
+  pointer-events: none;
+}
+
+.gpt-snapshot-crosshair {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.gpt-snapshot-crosshair::before,
+.gpt-snapshot-crosshair::after {
+  content: "";
+  position: absolute;
+  background: #16a766;
+}
+
+.gpt-snapshot-crosshair::before {
+  left: 50%;
+  top: 0;
+  width: 2px;
+  height: 100%;
+  transform: translateX(-50%);
+}
+
+.gpt-snapshot-crosshair::after {
+  top: 50%;
+  left: 0;
+  height: 2px;
+  width: 100%;
+  transform: translateY(-50%);
+}
+
+.gpt-snapshot-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+}
+
+.gpt-snapshot-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: rgba(16, 32, 39, 0.55);
+}
+
+.gpt-snapshot-modal-body {
+  position: relative;
+  z-index: 1;
+  width: min(96vw, 960px);
+}
+
+.gpt-snapshot-frame-large {
+  box-shadow: 0 8px 32px rgba(16, 32, 39, 0.35);
+}
+
+@keyframes gpt-listen-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(22, 167, 102, 0.45);
+  }
+  50% {
+    box-shadow: 0 0 0 7px rgba(22, 167, 102, 0);
+  }
+}
+
+.token-toggles {
+  display: grid;
+  gap: 0.5rem;
+  border: 1px solid #d7d0c4;
+  border-radius: 8px;
+  padding: 0.75rem;
+}
+
+.app-nav-estop {
+  min-height: 32px;
+  padding: 0 0.5rem;
+  font-size: 0.85rem;
+}
+
+@media (max-width: 900px) {
+  .gpt-cockpit {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 800px) {
+  .gpt-shell {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+  }
+
+  .gpt-sidebar {
+    border-right: 0;
+    border-bottom: 1px solid #d7d0c4;
+    padding-right: 0;
+    padding-bottom: 0.75rem;
+  }
+}
+
+.practice-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(300px, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+.practice-camera { min-width: 0; display: grid; gap: 0.75rem; }
+.grasp-target-preview {
+  border: 1px solid #d7d0c4;
+  background: #f4fbfc;
+  border-radius: 8px;
+  padding: 0.75rem;
+  display: grid;
+  gap: 0.5rem;
+}
+.grasp-target-preview h3 { font-size: 1rem; margin: 0; }
+.grasp-target-preview[data-has-target="true"] {
+  border-color: #00b8cc;
+}
+.grasp-target-slot {
+  min-height: 4.5rem;
+  border: 2px dashed #7ad7e0;
+  border-radius: 8px;
+  padding: 0.5rem 0.75rem;
+  background: #eef8fa;
+  display: grid;
+  align-items: center;
+}
+.pickplace-panel { min-width: 0; background: #f8faf9; }
+.pickplace-start { min-height: 48px; font-weight: 700; }
+.pickplace-progress { border-top: 1px solid #d7d0c4; padding-top: 1rem; }
+.pickplace-progress h3 { font-size: 1rem; }
+.pickplace-error-log {
+  border: 1px solid #d7d0c4;
+  background: #f8faf9;
+  border-radius: 8px;
+  padding: 0.75rem;
+  display: grid;
+  gap: 0.5rem;
+}
+.pickplace-error-log[data-has-signal="true"] {
+  border-color: #d45d5d;
+  background: #fff8f6;
+}
+.pickplace-error-log h3 { font-size: 1rem; margin: 0; }
+.pickplace-error-facts dd { overflow-wrap: anywhere; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8rem; }
+.pickplace-steps { list-style: none; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; }
+.pickplace-steps li { display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem; border: 1px solid #d7d0c4; border-radius: 8px; font-size: 0.85rem; }
+.pickplace-steps li[data-active="true"] { background: #e0f0ec; border-color: #1f4b5e; font-weight: 700; }
+.step-number { font-variant-numeric: tabular-nums; color: #5c574e; }
+summary { cursor: pointer; font-weight: 600; }
+button:focus-visible, summary:focus-visible { outline: 3px solid #267b96; outline-offset: 3px; }
+
+@media (max-width: 800px) {
+  .practice-workspace { grid-template-columns: minmax(0, 1fr); }
+  .page { padding: 0.75rem; }
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+}
+
+.panel {
+  background: #fff;
+  border: 1px solid #d7d0c4;
+  border-radius: 12px;
+  padding: 1rem;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.panel-header,
+.panel-actions,
+.command-row,
+.token-form,
+.jog-form,
+.queue-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.panel-actions,
+.command-row {
+  justify-content: flex-start;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+button {
+  border: 1px solid #1f4b5e;
+  background: #1f4b5e;
+  color: #fff;
+  border-radius: 8px;
+  padding: 0.4rem 0.8rem;
+}
+
+button:disabled {
+  background: #c5c0b7;
+  border-color: #c5c0b7;
+  color: #5c574e;
+}
+
+button.danger {
+  background: #8b1e3f;
+  border-color: #8b1e3f;
+}
+
+button.danger-outline {
+  background: #fff;
+  color: #8b1e3f;
+  border-color: #8b1e3f;
+}
+
+.banner {
+  margin: 0;
+  padding: 0.6rem 0.75rem;
+  border-radius: 8px;
+}
+
+.banner-error {
+  background: #fde8e8;
+  border: 1px solid #d45d5d;
+}
+
+.banner-info {
+  background: #e7f4ea;
+  border: 1px solid #3e8a55;
+}
+
+.muted,
+.empty,
+.queue-status {
+  margin: 0;
+  color: #5c574e;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.facts div {
+  background: #f8f5ef;
+  border-radius: 8px;
+  padding: 0.5rem 0.7rem;
+}
+
+.facts dt {
+  font-size: 0.8rem;
+  color: #5c574e;
+}
+
+.facts dd {
+  margin: 0.15rem 0 0;
+}
+
+.queue-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.queue-item {
+  border: 1px solid #e4ddd2;
+  border-radius: 8px;
+  padding: 0.75rem;
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.queue-body {
+  display: grid;
+  gap: 0.25rem;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  padding: 0;
+  cursor: pointer;
+}
+
+.badge {
+  display: inline-block;
+  width: fit-content;
+  border-radius: 999px;
+  padding: 0.1rem 0.55rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.badge-pending {
+  background: #e7eef3;
+  color: #1f4b5e;
+}
+
+.badge-approved {
+  background: #e7f4ea;
+  color: #1e6b38;
+}
+
+.badge-rejected {
+  background: #fde8e8;
+  color: #8b1e3f;
+}
+
+.badge-reconfirm {
+  background: #fff1dc;
+  color: #9a5b00;
+  border: 1px solid #e0a23a;
+}
+
+.toast {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 20;
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  background: #102027;
+  color: #fff;
+  padding: 0.75rem 1rem;
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgb(16 32 39 / 0.2);
+}
+
+.toast p {
+  margin: 0;
+}
+
+.toast button {
+  background: transparent;
+  border-color: #fff;
+}
+
+label {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.9rem;
+}
+
+input,
+select {
+  min-width: 8rem;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid #cfc6b8;
+  border-radius: 6px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 0.4rem;
+  border-bottom: 1px solid #e4ddd2;
+}
+
+.dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgb(16 32 39 / 0.35);
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+}
+
+.dialog {
+  background: #fff;
+  border-radius: 12px;
+  padding: 1rem;
+  width: min(640px, 100%);
+  max-height: 80vh;
+  overflow: auto;
+}
+
+.plane {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border-radius: 10px;
+}
+
+.plane-kicker {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.plane-title {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.observed-plane {
+  border: 1px solid #1f4b5e;
+  border-left: 6px solid #1f4b5e;
+  background: #eef5f8;
+}
+
+.observed-plane .plane-kicker {
+  color: #1f4b5e;
+}
+
+.observed-plane .facts div {
+  background: #fff;
+}
+
+.command-plane {
+  border: 1px solid #9a5b00;
+  border-left: 6px solid #9a5b00;
+  background: #fff8ee;
+}
+
+.command-plane .plane-kicker {
+  color: #9a5b00;
+}
+
+.last-sent {
+  margin: 0;
+  padding: 0.5rem 0.7rem;
+  border-radius: 8px;
+  background: #fff3e0;
+  border: 1px dashed #9a5b00;
+}
+
+.camera-stream {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.camera-stream-stage {
+  position: relative;
+}
+
+.camera-stream-frame {
+  display: block;
+  width: 100%;
+  max-height: 360px;
+  object-fit: contain;
+  background: #102027;
+  border-radius: 8px;
+}
+
+.camera-stream-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.camera-bbox {
+  position: absolute;
+  box-sizing: border-box;
+  border: 2px solid #ffcc33;
+  color: #ffcc33;
+  overflow: hidden;
+}
+
+.camera-bbox-label {
+  display: block;
+  padding: 0 0.25rem;
+  font-size: 0.75rem;
+  line-height: 1.2;
+  background: rgba(16, 32, 39, 0.75);
+}
+
+/* ---------- 경고 배너 ---------- */
+/* banner-error 는 「실패했다」, banner-warn 은 「모른다·확인이 필요하다」입니다. */
+.banner-warn {
+  background: #fff4e0;
+  border: 1px solid #d79a3c;
+}
+
+/* ---------- 검출 상자 선택 ---------- */
+/* 오버레이는 pointer-events: none 이라 클릭이 통과합니다. 상자만 되살립니다 —
+   영상 위 빈 곳을 눌렀을 때 선택이 바뀌면 안 되기 때문입니다. */
+button.camera-bbox {
+  pointer-events: auto;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+}
+
+button.camera-bbox:hover {
+  border-color: #fff;
+}
+
+/* 키보드 초점을 반드시 보이게 합니다. 영상 위라 대비를 강하게 둡니다. */
+button.camera-bbox:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
+/* 선택 상태를 색으로만 알리지 않습니다 — 테두리 두께·점선·라벨 앞 표식을 함께 씁니다. */
+.camera-bbox[data-selected="true"] {
+  border-width: 4px;
+  border-style: solid;
+  border-color: #2f8f5b;
+  color: #eafff2;
+}
+
+.camera-bbox[data-selected="true"] .camera-bbox-label::before {
+  content: "선택 ";
+  font-weight: 700;
+}
+
+/* 실행 대상. 클릭 선택(녹색)과 겹치면 실행이 이긴다 — 어디를 잡는지가 우선이다. */
+.camera-bbox[data-emphasis="true"] {
+  border-width: 4px;
+  border-style: solid;
+  border-color: #00e5ff;
+  color: #e8ffff;
+  box-shadow: inset 0 0 0 1px #00e5ff;
+}
+
+.camera-bbox[data-emphasis="true"] .camera-bbox-label::after {
+  content: " 실행";
+  font-weight: 700;
+}
+
+/* 좌표가 없는 검출은 파지 대상이 될 수 없습니다. 점선으로 구분해 둡니다. */
+.camera-bbox[data-has-position="false"] {
+  border-style: dashed;
+}
+
+/* 기하 클러스터(label geometry:). YOLO 노랑과 가른다. 선택은 기존 녹색이 이긴다. */
+.camera-bbox[data-geometry="true"] {
+  border-color: #3d8bfd;
+  color: #d6ecff;
+}
+
+/* ---------- 관측 나이 ---------- */
+.observation-age {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.observation-age-level {
+  font-size: 0.75rem;
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+}
+
+.observation-age[data-level="aging"] {
+  color: #8a5a00;
+}
+
+.observation-age[data-level="stale"] {
+  color: #a12a2a;
+  font-weight: 700;
+}
+
+.observation-age-raw {
+  display: block;
+  font-size: 0.75rem;
+  color: #5c6b73;
+}
+
+/* ---------- 런타임 중지 ---------- */
+/* 정지는 가장 먼저 눈에 들어와야 하고, 작은 화면에서도 가려지면 안 됩니다. */
+.stop-panel {
+  border-color: #a12a2a;
+  border-width: 2px;
+}
+
+.stop-button {
+  width: 100%;
+  min-height: 3.25rem;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #fff;
+  background: #a12a2a;
+  border: 2px solid #7d1f1f;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.stop-button:hover:not(:disabled) {
+  background: #8c2323;
+}
+
+.stop-button:focus-visible {
+  outline: 3px solid #102027;
+  outline-offset: 3px;
+}
+
+.stop-button:disabled {
+  background: #b98080;
+  border-color: #a97575;
+  cursor: progress;
+}
+
+.stop-physical {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.stop-outcome {
+  padding: 0.6rem 0.75rem;
+  border-radius: 8px;
+  border: 1px solid #d7d0c4;
+  background: #f8f6f1;
+}
+
+.stop-outcome p {
+  margin: 0;
+}
+
+.stop-outcome-headline {
+  font-weight: 700;
+}
+
+/* 완료되지 않은 결과는 배경으로도 구분합니다. 문구가 먼저이고 색은 보조입니다. */
+.stop-outcome[data-settled="false"] {
+  border-color: #d79a3c;
+  background: #fff4e0;
+}
+
+.stop-outcome[data-outcome="failed"],
+.stop-outcome[data-outcome="unknown_control_state"] {
+  border-color: #d45d5d;
+  background: #fde8e8;
+}
+
+.stop-outcome-action {
+  margin-top: 0.35rem;
+}
+
+/* ---------- Pick & Place ---------- */
+.pickplace-selection {
+  margin: 0;
+  font-weight: 600;
+}
+
+.pickplace-selection[data-status="lost"] {
+  color: #a12a2a;
+}
+
+.pickplace-target-id {
+  margin: 0;
+  font-size: 0.8rem;
+  word-break: break-all;
+}
+
+.pickplace-start {
+  min-height: 2.75rem;
+  font-size: 1rem;
+  font-weight: 600;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.pickplace-start:disabled {
+  cursor: not-allowed;
+}
+
+.pickplace-start:focus-visible {
+  outline: 3px solid #102027;
+  outline-offset: 2px;
+}
+
+.pickplace-blockers {
+  margin: 0;
+  padding-left: 1.1rem;
+  font-size: 0.85rem;
+  color: #5c6b73;
+}
+
+.pickplace-blockers:empty {
+  display: none;
+}
+
+/* ---------- 콕핏 알람 ---------- */
+/* 정지만큼 커야 합니다. 확인 버튼은 정지 버튼과 같이 엄지 크기입니다. */
+.teaching-alarm {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.teaching-alarm-copy {
+  margin: 0;
+}
+
+.teaching-alarm [data-testid="teaching-alarm-ack"],
+.teaching-alarm button {
+  min-height: 2.75rem;
+  font-weight: 700;
+  justify-self: start;
+}
+
+/* ---------- 좁은 화면 ---------- */
+/* 데스크톱 운영 화면이 기준이지만, 좁아져도 정지 버튼과 주요 상태가 가려지지
+   않아야 합니다. 가로 스크롤을 만들지 않습니다. */
+@media (max-width: 640px) {
+  .page {
+    padding: 0.75rem;
+  }
+
+  .facts {
+    grid-template-columns: 1fr;
+  }
+
+  .stop-button {
+    min-height: 3.75rem;
+  }
+
+  .teaching-alarm [data-testid="teaching-alarm-ack"],
+  .teaching-alarm button {
+    width: 100%;
+    min-height: 3.25rem;
+  }
+}
+
+/* ---------- 파지 후보 ---------- */
+/* 「안 물어봄」·「0개」·「실패」가 색으로도 갈립니다. 다만 문구가 먼저이고
+   색은 보조입니다 — 색만으로 구분하지 않습니다. */
+.pickplace-candidates-status {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.pickplace-candidates-status[data-status="notAsked"] {
+  color: #5c6b73;
+}
+
+.pickplace-candidates-status[data-status="empty"] {
+  color: #8a5a00;
+  font-weight: 600;
+}
+
+.pickplace-candidates-status[data-status="failed"] {
+  color: #a12a2a;
+  font-weight: 600;
+}
+
+.pickplace-candidates {
+  margin: 0;
+  padding-left: 1.3rem;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.pickplace-candidates li {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.pickplace-candidate-head {
+  font-variant-numeric: tabular-nums;
+}
+
+.pickplace-candidate-note {
+  font-size: 0.85rem;
+  color: #8a5a00;
+}
+
+/* 잡을 수 없는 후보는 목록에서도 구분됩니다. 지우지는 않습니다 —
+   왜 못 잡는지가 화면에 있어야 합니다. */
+.pickplace-candidates li[data-width-verdict="tooWide"],
+.pickplace-candidates li[data-width-verdict="tooThinToVerify"] {
+  color: #a12a2a;
+}
+
+/* 막이 목록: 누가 푸는 문제인지를 앞에 붙입니다. */
+.pickplace-blocker-owner {
+  display: inline-block;
+  min-width: 3.2rem;
+  font-size: 0.75rem;
+  padding: 0 0.35rem;
+  margin-right: 0.35rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  text-align: center;
+}
+
+/* ---------- 미배포 표시 ---------- */
+/* 「확인 불가」(로봇을 의심할 일)와 「미배포」(배포를 의심할 일)는 다른 색입니다.
+   다만 문구가 먼저이고 색은 보조입니다. */
+[data-presence="notDeployed"] {
+  color: #5c6b73;
+  font-style: italic;
+}
+
+[data-presence="unread"] {
+  color: #a12a2a;
+  font-weight: 600;
+}
+
+/* ---------- 정지 범위 표기 ---------- */
+.stop-scope {
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+/* ---------- 토큰 패널 (접힘) ---------- */
+/* 운영 중에는 한 번 넣고 안 건드리는 값입니다. 접어서 카메라·상태·정지에
+   세로 공간을 줍니다. 정지 패널은 이 바깥 위쪽에 있어 접혀도 안 사라집니다. */
+.token-panel > summary {
+  cursor: pointer;
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  font-weight: 600;
+  /* 목록 마커를 지우되 키보드 초점은 남깁니다. */
+  list-style: none;
+}
+
+.token-panel > summary::-webkit-details-marker {
+  display: none;
+}
+
+/* 접힘/펼침을 삼각형으로도 알립니다 — 색이나 위치만으로 알리지 않습니다. */
+.token-panel > summary::before {
+  content: "▸";
+  display: inline-block;
+  transition: transform 0.12s ease;
+}
+
+.token-panel[open] > summary::before {
+  transform: rotate(90deg);
+}
+
+.token-panel > summary:focus-visible {
+  outline: 3px solid #102027;
+  outline-offset: 2px;
+}
+
+.token-summary-state {
+  font-weight: 400;
+  font-size: 0.85rem;
+  color: #5c6b73;
+}
+
+/* 아직 안 넣은 것이 있으면 요약줄에서 티가 나야 합니다. */
+.token-summary-state[data-both-set="false"] {
+  color: #8a5a00;
+  font-weight: 600;
+}
+
+.token-panel[open] > .token-form {
+  margin-top: 0.75rem;
+}
+
+/* ---------- 스냅샷 출처 ---------- */
+/* 같은 패널이 화면에 두 번 그려집니다 — WebSocket 푸시본과 REST 폴링본.
+   출처가 없으면 둘이 어긋났을 때 어느 쪽이 참인지 알 수 없습니다. */
+.snapshot-source dd {
+  font-size: 0.8rem;
+  color: #5c6b73;
+}
+
+/* 여섯 축은 한 줄에 들어갑니다. 넘치면 줄바꿈하되 칸을 밀지 않습니다. */
+[data-testid="observed-tcp"],
+[data-testid="robot-snapshot-joints"] {
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- 관측 임계 초과 ---------- */
+/* 「연결됨」을 지운 자리는 색으로도 티가 나야 하되, 문구가 먼저입니다. */
+[data-testid="robot-snapshot-link"][data-stale="true"] {
+  color: #a12a2a;
+  font-weight: 700;
+}
+
+/* ---------- 비활성 버튼 ---------- */
+/* 막이가 걸려 잠긴 버튼이 눌리는 버튼과 구별돼야 합니다. 09-08 캡처에서
+   「잡아서 놓기 시작」이 활성처럼 보였습니다. 색만으로 알리지 않으려고
+   커서와 투명도를 함께 씁니다. */
+button:disabled,
+.pickplace-start:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  background: #ece8e0;
+  color: #5c6b73;
+  border-color: #c9c2b6;
+}
+
+/* 정지 계열은 잠겨도 흐려지면 안 됩니다 — 잠긴 이유가 「전송 중」뿐이고,
+   급할 때 눈에서 사라지면 안 되기 때문입니다. 위 규칙을 되돌립니다. */
+.stop-button:disabled {
+  opacity: 1;
+  cursor: progress;
+  background: #b98080;
+  color: #fff;
+  border-color: #a97575;
+}
+
+/* ---------- 파지 결과 ---------- */
+/* 두 수와 그 차이가 이 패널에서 제일 커야 합니다. 09-08 에 22.2mm 가 어디에도
+   안 보여서 「성공」으로 올라갔습니다. */
+.grip-widths dd {
+  font-size: 1.15rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.grip-detection {
+  margin: 0;
+}
+
+/* 감지 사각·미확립은 「아니오」만으로 읽히면 안 됩니다. 문구가 함께 옵니다. */
+.grip-detection[data-kind="blindSpot"],
+.grip-detection[data-kind="notEstablished"] {
+  color: #8a5a00;
+}
+
+/* 판정이 없는 것이 당분간 기본입니다 — 경고색으로 띄우되 실패로 보이지 않게
+   banner-warn 을 씁니다(banner-error 아님). */
+[data-testid="grip-verdict"][data-kind="mismatched"] {
+  border-color: #d45d5d;
+  background: #fde8e8;
+}
+
+/* ---------- 상황 로그 ---------- */
+.situation-log {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.4rem;
+  max-height: 16rem;
+  overflow: auto;
+}
+
+.situation-turn {
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #d7d0c4;
+  border-radius: 8px;
+}
+
+.situation-turn[data-weight="low"] {
+  color: #5c574e;
+  font-size: 0.9rem;
+}
+
+.situation-turn[data-weight="high"] {
+  font-weight: 700;
+}
+
+.situation-chips {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.situation-chip {
+  display: inline-block;
+  padding: 0.2rem 0.5rem;
+  border: 1px solid #d7d0c4;
+  border-radius: 999px;
+  font-size: 0.85rem;
+}
+
+.situation-compose {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.situation-compose textarea {
+  width: 100%;
+  min-height: 3.5rem;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid #cfc6b8;
+  border-radius: 6px;
+  resize: vertical;
+}

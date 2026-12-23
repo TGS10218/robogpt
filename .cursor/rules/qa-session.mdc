@@ -1,0 +1,15 @@
+---
+description: QA는 tests/qa/ 만 고친다. 구현을 고쳐 테스트를 통과시키지 않는다.
+globs: tests/qa/**
+alwaysApply: false
+---
+
+# QA scope lockdown
+
+이 파일을 고치는 작업은 **QA 세션**이다.
+
+허용: `tests/qa/`
+
+금지: `src/`, `web/`, `services/`, `shared/`, `tests/` 아래 `qa/`가 아닌 파일, `package.json`, `package-lock.json`, `tsconfig.json`, `pyproject.toml`
+
+규격은 `shared/types.ts` 와 `shared/openapi.yaml` 이다. 규격을 어기는 테스트를 추가한다. 구현을 패치해 초록으로 만들지 않는다. 실기 하드웨어와 live API 에 연결하지 않는다.
